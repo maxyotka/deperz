@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "deperz"
+version = "0.1.0"
+description = "Обратимая псевдонимизация ПДн для безопасной отправки текста в зарубежные LLM-сервисы"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "regex",
+]
+
+[project.optional-dependencies]
+ner = ["natasha"]
+morph = ["pymorphy3"]
+all = ["natasha", "pymorphy3"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["deperz"]
