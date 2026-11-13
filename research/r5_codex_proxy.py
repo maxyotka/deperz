@@ -96,7 +96,7 @@ def walk(o, fn, key=None):
 
 def audit(body: bytes, model) -> None:
     sha = hashlib.sha256(body).hexdigest()
-    text = body.decode("utf-8")
+    text = body.decode("utf-8", "replace")
     leaked = sorted(t for t, v in tok2val.items() if v in text)  # только метки, не значения
     ts = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     with lock:
@@ -128,7 +128,7 @@ def verify(d: Path, values_file: str | None) -> int:
             bad += 1; print(f"запись {n}: файл {rec['file']} не совпадает с хешем")
         if rec["leak_check"] != "ok":
             bad += 1; print(f"запись {n}: при отправке найдены значения меток {rec['leak_check']['found']}")
-        text = body.decode("utf-8")
+        text = body.decode("utf-8", "replace")
         for v in values:
             if v in text:
                 bad += 1; print(f"запись {n} ({rec['ts']}): найдено значение из списка: {v}")
@@ -151,7 +151,7 @@ class H(http.server.BaseHTTPRequestHandler):
             body = zstandard.ZstdDecompressor().decompressobj().decompress(body)
         elif enc:
             raise RuntimeError(f"неизвестное сжатие запроса: {enc}")
-        if self.path.endswith("/responses"):
+        if "/responses" in self.path:  # и /responses/compact: сжатие истории несёт ту же переписку
             req = json.loads(body)
             if "input" in req:
                 # служебный контекст Codex (скиллы, AGENTS.md, права) не трогаем: там нет ПДн,
@@ -160,6 +160,8 @@ class H(http.server.BaseHTTPRequestHandler):
                                 else walk(x, mask) for x in req["input"]]
             body = json.dumps(req, ensure_ascii=False).encode()
             audit(body, req.get("model"))
+        else:  # прочие POST не маскируем, но пишем в журнал: утечку туда тоже покажет --verify
+            audit(body, "other:" + self.path.split("?")[0])
         self.forward("POST", body)
 
     def do_GET(self):
