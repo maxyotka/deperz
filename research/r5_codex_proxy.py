@@ -43,6 +43,8 @@ AUDIT = Path(os.environ.get("DEPERZ_AUDIT", "deperz-audit"))
 ARGS = [] if sys.argv[1:2] == ["--verify"] else sys.argv[1:]
 UP = urllib.parse.urlsplit(ARGS[0] if ARGS else "https://chatgpt.com/backend-api/codex")
 PORT = int(ARGS[1]) if len(ARGS) > 1 else 8787
+# HTTPS_PROXY (например anotun 127.0.0.1:8888) — upstream через CONNECT; NO_PROXY не смотрим, upstream один
+PROXY = urllib.parse.urlsplit(os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy") or "")
 D = Deperz(use_ner=True)
 TOK = re.compile(r"\[[A-Z]+_\d+\]")
 PARTIAL = re.compile(r"\[[A-Z]*_?\d*$")  # незакрытый токен в конце дельты
@@ -170,7 +172,11 @@ class H(http.server.BaseHTTPRequestHandler):
     def forward(self, method, body):
         conn_cls = http.client.HTTPSConnection if UP.scheme == "https" else http.client.HTTPConnection
         kw = {"context": ssl.create_default_context()} if UP.scheme == "https" else {}
-        conn = conn_cls(UP.hostname, UP.port, timeout=600, **kw)
+        if PROXY.hostname and UP.scheme == "https":  # наружу только через прокси: лежит он — запрос падает, а не идёт напрямую
+            conn = conn_cls(PROXY.hostname, PROXY.port or 8080, timeout=600, **kw)
+            conn.set_tunnel(UP.hostname, UP.port or 443)
+        else:
+            conn = conn_cls(UP.hostname, UP.port, timeout=600, **kw)
         base = urllib.parse.urlsplit(f"http://x{self.path}")
         # self.path = <путь из base_url Codex> + /responses; оставляем только хвост после /codex
         tail = self.path.split("/codex", 1)[-1] if "/codex" in self.path else base.path
