@@ -16,6 +16,7 @@ requires_openai_auth = true (вход по подписке ChatGPT сохран
   audit.jsonl      — время, sha256 запроса, метки в нём, проверка «ни одно известное значение
                      не ушло», хеш предыдущей записи (цепочка: правку задним числом видно).
   Значений из таблицы замен журнал не содержит.
+Просмотр журнала: python -I research/r5_codex_proxy.py --show ПАПКА
 Проверка журнала: python -I research/r5_codex_proxy.py --verify ПАПКА [файл_со_значениями]
   — цепочка и хеши целы; если дан файл (по значению на строку, например ФИО и телефоны
   клиентов), ищет каждое значение во всех ушедших запросах.
@@ -40,7 +41,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from deperz import Deperz  # noqa: E402
 
 AUDIT = Path(os.environ.get("DEPERZ_AUDIT", "deperz-audit"))
-ARGS = [] if sys.argv[1:2] == ["--verify"] else sys.argv[1:]
+ARGS = [] if sys.argv[1:2] in (["--verify"], ["--show"]) else sys.argv[1:]
 UP = urllib.parse.urlsplit(ARGS[0] if ARGS else "https://chatgpt.com/backend-api/codex")
 PORT = int(ARGS[1]) if len(ARGS) > 1 else 8787
 # HTTPS_PROXY (например anotun 127.0.0.1:8888) — upstream через CONNECT; NO_PROXY не смотрим, upstream один
@@ -139,6 +140,23 @@ def verify(d: Path, values_file: str | None) -> int:
     return 1 if bad else 0
 
 
+def show(d: Path) -> None:
+    """Журнал по-человечески: время, модель, метки и последнее сообщение пользователя — как оно ушло."""
+    for n, line in enumerate((d / "audit.jsonl").read_bytes().splitlines(), 1):
+        rec = json.loads(line)
+        try:
+            body = json.loads(gzip.decompress((d / rec["file"]).read_bytes()))
+        except ValueError:
+            body = {}
+        said = [c.get("text", "") for x in body.get("input", []) if isinstance(x, dict) and x.get("role") == "user"
+                for c in (x.get("content") or []) if isinstance(c, dict) and c.get("type") == "input_text"]
+        said = [s for s in said if not s.lstrip().startswith("<")]  # служебные вставки Codex (<environment_context> и т.п.)
+        check = "ок" if rec["leak_check"] == "ok" else f"ВНИМАНИЕ {rec['leak_check']['found']}"
+        print(f"{n:>3}. {rec['ts'][:19].replace('T', ' ')}  {rec['model']}  метки: {' '.join(rec['tokens']) or '—'}  проверка: {check}")
+        if said:
+            print("     ушло: " + " ".join(said[-1].split())[:300])
+
+
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -223,6 +241,8 @@ class H(http.server.BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--show"]:
+        sys.exit(show(Path(sys.argv[2])))
     if sys.argv[1:2] == ["--verify"]:
         sys.exit(verify(Path(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else None))
     print(f"deperz-proxy :{PORT} -> {UP.geturl()}", file=sys.stderr)
