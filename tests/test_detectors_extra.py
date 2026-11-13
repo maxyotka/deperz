@@ -168,3 +168,12 @@ def test_ner_business_abbreviations_not_tagged_as_org(ner):
     # Реальные сущности в этом же предложении по-прежнему ловятся.
     assert any(s.entity_type == "PER" and s.value == "Иван Петров" for s in spans)
     assert any(s.entity_type == "ORG" and s.value == "ООО Ромашка" for s in spans)
+
+
+def test_number_range_is_not_phone():
+    # 13.11.2026 у ЭКСО: описание инструмента Codex «Effective range on Windows is 10000-30000 ms»
+    from deperz.detectors.structural import detect as find_structural
+    for s in ("range is 10000-30000 ms", "wait 5000-300000 ms"):
+        assert not [x for x in find_structural(s) if x.entity_type == "PHONE"], s
+    for s in ("+7 921 555-01-23", "8 (916) 123-45-67", "89161234567"):
+        assert [x for x in find_structural(s) if x.entity_type == "PHONE"], s

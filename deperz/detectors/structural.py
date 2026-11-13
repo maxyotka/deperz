@@ -34,6 +34,9 @@ _CYRILLIC_TO_LATIN_CONFUSABLES = str.maketrans(
 # 16-значные карты и 20-значные счета целиком как «телефон» — теперь их ловят CARD/ACCOUNT
 # (выше приоритетом, см. ниже), а PHONE ограничен реалистичной длиной номера.
 PHONE_RE = re.compile(r"\+?\d(?:[\s\-()]*\d){9,11}")
+# Диапазон «4-6 цифр-4-6 цифр» без пробелов и скобок телефоном не считаем.
+# ponytail: номер, записанный ровно так («84951-234567»), пропустим; уточнять по живым данным
+NUM_RANGE_RE = re.compile(r"\d{4,6}-\d{4,6}")
 
 # IP-адрес (IPv4): строго 4 октета 0-255 через точку. Диапазон октета не даёт спутать с
 # номером норматива вида «СП 484.1311500.2020» — там сегменты вроде «1311500» вне 0-255 и не
@@ -236,6 +239,8 @@ def detect(text: str) -> list[Span]:
             spans.append(Span(m.start(), m.end(), "CARD", m.group(), PRIORITY_VALID_CHECKSUM))
 
     for m in PHONE_RE.finditer(text):
+        if NUM_RANGE_RE.fullmatch(m.group()):
+            continue  # «10000-30000 ms» в описаниях инструментов Codex — диапазон, а не номер
         spans.append(Span(m.start(), m.end(), "PHONE", m.group(), PRIORITY_PHONE))
 
     return spans
