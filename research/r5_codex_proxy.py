@@ -41,6 +41,43 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from deperz import Deperz  # noqa: E402
 
 AUDIT = Path(os.environ.get("DEPERZ_AUDIT", "deperz-audit"))
+# Таблица замен — рядом с журналом, но отдельным файлом: журнал без ПДн можно показывать, таблица остаётся у владельца
+KEEP_DAYS = int(os.environ.get("DEPERZ_KEEP_DAYS", "3"))
+MAX_BYTES = int(os.environ.get("DEPERZ_MAX_MB", "400")) * 2**20
+_last_prune = 0.0
+
+
+def days(d: Path) -> list[Path]:
+    """Журнал по дням: у каждого дня своя цепочка, поэтому удаление старого дня не ломает проверку остальных."""
+    if (d / "audit.jsonl").exists():  # старый формат одной папкой (архив проверки 13.11)
+        return [d]
+    return sorted(x for x in d.glob("????-??-??") if (x / "audit.jsonl").exists()) if d.exists() else []
+
+
+def prune() -> None:
+    """Ротация: не старше KEEP_DAYS дней и не больше MAX_BYTES; сегодняшний день не трогаем."""
+    import shutil
+    global _last_prune
+    if time.time() - _last_prune < 600:
+        return
+    _last_prune = time.time()
+    old = time.strftime("%Y-%m-%d", time.localtime(time.time() - (KEEP_DAYS - 1) * 86400))
+    ds = days(AUDIT)
+    for x in ds[:-1]:
+        if x.name < old:
+            shutil.rmtree(x, ignore_errors=True)
+    ds = [x for x in days(AUDIT)]
+    size = lambda x: sum(f.stat().st_size for f in x.rglob("*") if f.is_file())
+    total = sum(map(size, ds))
+    for x in ds[:-1]:  # ponytail: один сегодняшний день сверх лимита не режем — это сломало бы его цепочку
+        if total <= MAX_BYTES:
+            break
+        total -= size(x)
+        shutil.rmtree(x, ignore_errors=True)
+
+
+def vault_path(d: Path) -> Path:
+    return d.with_name(d.name + ".vault.jsonl")
 ARGS = [] if sys.argv[1:2] in (["--verify"], ["--show"]) else sys.argv[1:]
 UP = urllib.parse.urlsplit(ARGS[0] if ARGS else "https://chatgpt.com/backend-api/codex")
 PORT = int(ARGS[1]) if len(ARGS) > 1 else 8787
@@ -61,6 +98,8 @@ cache: dict[str, str] = {}  # ponytail: история целиком прихо
 def mask(s: str) -> str:
     out = cache.get(s)
     if out is None:
+        if len(cache) > 20000:  # не раздувать память в долгих сессиях; потеря кэша = только повторный NER
+            cache.clear()
         out = cache[s] = _tokenize(s)
     # значение, уже известное по другому месту, маскируем везде, даже где детектор его не узнал
     for v in sorted(val2tok, key=len, reverse=True):
@@ -78,9 +117,16 @@ def _tokenize(s: str) -> str:
                 counters[typ] = counters.get(typ, 0) + 1
                 g = f"[{typ}_{counters[typ]}]"
                 val2tok[v], tok2val[g] = g, v
+                with vault_path(AUDIT).open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps({"token": g, "value": v}, ensure_ascii=False) + "\n")
                 print(f"deperz: новый {g}", file=sys.stderr)
             remap[t] = val2tok[v]
     return TOK.sub(lambda m: remap.get(m.group(), m.group()), local_text)
+
+
+def load_vault(d: Path) -> dict[str, str]:
+    f = vault_path(d)
+    return {r["token"]: r["value"] for r in map(json.loads, f.read_text(encoding="utf-8").splitlines() if f.exists() else [])}
 
 
 def unmask(s: str) -> str:
@@ -103,10 +149,11 @@ def audit(body: bytes, model) -> None:
     leaked = sorted(t for t, v in tok2val.items() if v in text)  # только метки, не значения
     ts = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     with lock:
-        (AUDIT / "bodies").mkdir(parents=True, exist_ok=True)
+        dd = AUDIT / ts[:10]
+        (dd / "bodies").mkdir(parents=True, exist_ok=True)
         f = f"bodies/{ts[:19].replace(':', '')}-{sha[:12]}.json.gz"
-        (AUDIT / f).write_bytes(gzip.compress(body))
-        log = AUDIT / "audit.jsonl"
+        (dd / f).write_bytes(gzip.compress(body))
+        log = dd / "audit.jsonl"
         lines = log.read_bytes().splitlines() if log.exists() else []  # ponytail: читаем весь журнал ради хеша последней строки; хранить хеш в памяти, если журнал вырастет до сотен МБ
         prev = hashlib.sha256(lines[-1]).hexdigest() if lines else "0" * 64
         rec = {"ts": ts, "model": model, "sha256": sha, "bytes": len(body), "file": f,
@@ -114,15 +161,19 @@ def audit(body: bytes, model) -> None:
                "leak_check": "ok" if not leaked else {"found": leaked}, "prev": prev}
         with log.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        prune()
     if leaked:
         print(f"deperz: ВНИМАНИЕ, в запросе остались значения меток {leaked}", file=sys.stderr)
 
 
 def verify(d: Path, values_file: str | None) -> int:
     values = [v.strip() for v in Path(values_file).read_text(encoding="utf-8").splitlines() if v.strip()] if values_file else []
-    prev, bad, n = "0" * 64, 0, 0
-    for line in (d / "audit.jsonl").read_bytes().splitlines():
+    bad, n = 0, 0
+    for day in days(d):
+      prev = "0" * 64
+      for line in (day / "audit.jsonl").read_bytes().splitlines():
         n += 1
+        d = day
         rec = json.loads(line)
         body = gzip.decompress((d / rec["file"]).read_bytes())
         if rec["prev"] != prev:
@@ -140,21 +191,34 @@ def verify(d: Path, values_file: str | None) -> int:
     return 1 if bad else 0
 
 
-def show(d: Path) -> None:
-    """Журнал по-человечески: время, модель, метки и последнее сообщение пользователя — как оно ушло."""
-    for n, line in enumerate((d / "audit.jsonl").read_bytes().splitlines(), 1):
+def show(d: Path, since: str = "") -> None:
+    """Суть журнала: каждое сообщение пользователя один раз, «до» (по таблице замен) и «после» (как ушло)."""
+    vault, seen = load_vault(d), set()
+    for day in days(d):
+      print(f"== {day.name}")
+      for line in (day / "audit.jsonl").read_bytes().splitlines():
         rec = json.loads(line)
+        if rec["ts"][11:16] < since:  # --show ПАПКА ЧЧ:ММ — только с этого времени
+            continue
         try:
-            body = json.loads(gzip.decompress((d / rec["file"]).read_bytes()))
+            body = json.loads(gzip.decompress((day / rec["file"]).read_bytes()))
         except ValueError:
             body = {}
         said = [c.get("text", "") for x in body.get("input", []) if isinstance(x, dict) and x.get("role") == "user"
                 for c in (x.get("content") or []) if isinstance(c, dict) and c.get("type") == "input_text"]
-        said = [s for s in said if not s.lstrip().startswith("<")]  # служебные вставки Codex (<environment_context> и т.п.)
-        check = "ок" if rec["leak_check"] == "ok" else f"ВНИМАНИЕ {rec['leak_check']['found']}"
-        print(f"{n:>3}. {rec['ts'][:19].replace('T', ' ')}  {rec['model']}  метки: {' '.join(rec['tokens']) or '—'}  проверка: {check}")
-        if said:
-            print("     ушло: " + " ".join(said[-1].split())[:300])
+        # служебное Codex: вставки <environment_context>, запрос названия чата
+        said = [" ".join(s.split()) for s in said if not s.lstrip().startswith(("<", "You are a helpful assistant"))]
+        if rec["leak_check"] != "ok":
+            print(f"{rec['ts'][11:19]}  ВНИМАНИЕ: в запросе остались значения меток {rec['leak_check']['found']}")
+        if not said or said[-1] in seen:  # каждый ход Codex шлёт всю историю заново — показываем новое
+            continue
+        seen.add(said[-1])
+        after = said[-1][:400]
+        before = TOK.sub(lambda m: vault.get(m.group(), m.group()), after)
+        print(f"{rec['ts'][11:19]}  до:    {before}")
+        if before != after:
+            print(f"          после: {after}")
+        print()
 
 
 class H(http.server.BaseHTTPRequestHandler):
@@ -240,9 +304,16 @@ class H(http.server.BaseHTTPRequestHandler):
         conn.close()
 
 
+if __name__ == "__main__" and sys.argv[1:2] not in (["--show"], ["--verify"]):
+    tok2val.update(load_vault(AUDIT))  # после перезапуска те же значения получают те же метки
+    val2tok.update({v: t for t, v in tok2val.items()})
+    for t in tok2val:
+        typ, num = t[1:-1].rsplit("_", 1)
+        counters[typ] = max(counters.get(typ, 0), int(num))
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--show"]:
-        sys.exit(show(Path(sys.argv[2])))
+        sys.exit(show(Path(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else ""))
     if sys.argv[1:2] == ["--verify"]:
         sys.exit(verify(Path(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else None))
     print(f"deperz-proxy :{PORT} -> {UP.geturl()}", file=sys.stderr)
