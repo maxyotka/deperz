@@ -51,6 +51,7 @@ NORM_CLAUSE_RE = re.compile(
 # инженерных систем/разделов; это НЕ названия организаций, поэтому в денилисте безопасны).
 _ABBREV_DENYLIST = {
     "сп", "фз", "гост", "снип", "санпин", "пп", "рф", "мчс", "мвд", "гк", "нк", "ук",
+    "коап", "ркн", "фстэк", "фсб", "минцифры", "роскомнадзор", "окпд2", "пб",
     "тр", "тс", "егрюл", "егрип",
     # документы (КП/ТЗ/ТКП — коммерческие/технические; РД/ПД/ПСД/ИД/ИРД — проектная и
     # исполнительная документация; СТУ — спецтехусловия):
@@ -71,12 +72,13 @@ _IMPERATIVE_STOPLIST = {
     "подготовь", "составь", "напиши", "проверь", "свяжись", "отправь", "уточни",
     "согласуй", "позвони", "перезвони", "оформи", "заполни", "подпиши", "передай",
     "организуй", "запланируй", "назначь", "утверди", "исправь", "добавь", "удали", "обнови",
+    "оцени", "сравни", "проанализируй", "выпиши",
 }
 
 
 def _is_sentence_start(text: str, pos: int) -> bool:
     prefix = text[:pos].rstrip()
-    return prefix == "" or prefix[-1] in ".!?\n"
+    return prefix == "" or prefix[-1] in ".!?\n]:—–-"
 
 
 def _filter_ner_spans(text: str, spans: list[Span]) -> list[Span]:
@@ -106,10 +108,43 @@ def _filter_ner_spans(text: str, spans: list[Span]) -> list[Span]:
     return result
 
 
+def _ensure_pkg_resources_shim() -> None:
+    """Совместимость pymorphy2 (внутри natasha) с setuptools>=81, где удалён pkg_resources."""
+    import importlib.metadata
+    import sys
+    import types
+
+    if "pkg_resources" in sys.modules:
+        return
+    try:
+        import pkg_resources  # noqa: F401
+        return
+    except ImportError:
+        pass
+
+    shim = types.ModuleType("pkg_resources")
+
+    def iter_entry_points(group: str, name: str | None = None):
+        eps = importlib.metadata.entry_points()
+        selected = eps.select(group=group) if hasattr(eps, "select") else eps.get(group, ())
+        for ep in selected:
+            if name is None or ep.name == name:
+                yield ep
+
+    class WorkingSet:
+        def iter_entry_points(self, group: str, name: str | None = None):
+            return iter_entry_points(group, name)
+
+    shim.iter_entry_points = iter_entry_points  # type: ignore[attr-defined]
+    shim.WorkingSet = WorkingSet  # type: ignore[attr-defined]
+    sys.modules["pkg_resources"] = shim
+
+
 class NatashaDetector:
     """Обёртка над Natasha NER. Тяжёлые модели инициализируются только здесь, в конструкторе."""
 
     def __init__(self) -> None:
+        _ensure_pkg_resources_shim()
         try:
             from natasha import Doc, MorphVocab, NewsEmbedding, NewsNERTagger, Segmenter
         except ImportError as exc:

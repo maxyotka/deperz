@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: "deperz: Reversible PII De-Identification for Cross-Border LLM Workflows under Russian Federal Law 152-FZ"
+message: "If you use deperz or the 152-FZ de-identification benchmark in your research, please cite it as below."
+type: software
+version: 0.2.0
+date-released: 2026-12-16
+license: GPL-3.0-or-later
+repository-code: "https://github.com/maxyotka/deperz"
+url: "https://labs.gundyrev.com/deperz.html"
+authors:
+  - family-names: "Gundyrev"
+    given-names: "Maxim"
+    affiliation: "Gundyrev Labs (Independent Researcher)"
+keywords:
+  - pii-redaction
+  - de-identification
+  - pseudonymization
+  - 152-fz
+  - rkn-order-140
+  - llm-privacy
+  - russian-nlp

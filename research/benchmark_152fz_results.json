@@ -1,0 +1,692 @@
+{
+  "benchmark_version": "1.0.0",
+  "seed": 20261216,
+  "corpus_size": 240,
+  "genres": {
+    "contract": 40,
+    "hr_onboarding": 40,
+    "business_email": 40,
+    "support_ticket": 40,
+    "legal_hard_negatives": 40,
+    "adversarial": 40
+  },
+  "total_gold_entities": 1320,
+  "ablation": [
+    {
+      "config": "A1_structural",
+      "tp": 1000,
+      "fp": 0,
+      "fn": 320,
+      "precision": 1.0,
+      "recall": 0.7576,
+      "f1": 0.8621,
+      "zero_leak_rate": 0.0,
+      "zero_leak_ci95": [
+        0.0,
+        0.0
+      ],
+      "hard_neg_specificity": 1.0,
+      "hard_neg_ci95": [
+        1.0,
+        1.0
+      ],
+      "latency_p50_ms": 0.21,
+      "latency_p95_ms": 0.42,
+      "zero_leak_by_genre": {
+        "adversarial": 0.0,
+        "business_email": 0.0,
+        "contract": 0.0,
+        "hr_onboarding": 0.0,
+        "support_ticket": 0.0
+      },
+      "recall_by_type": {
+        "ACCOUNT": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "ADDRESS": {
+          "tp": 80,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "BIRTHDATE": {
+          "tp": 80,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "CARD": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "EMAIL": {
+          "tp": 160,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "INN": {
+          "tp": 80,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "IP": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "KPP": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "MONEY": {
+          "tp": 80,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "OGRN": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "ORG": {
+          "tp": 0,
+          "fn": 120,
+          "recall": 0.0
+        },
+        "PASSPORT": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "PER": {
+          "tp": 0,
+          "fn": 200,
+          "recall": 0.0
+        },
+        "PHONE": {
+          "tp": 200,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "PLATE": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "SNILS": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        }
+      },
+      "sample_errors": [
+        {
+          "doc_id": "contract_00",
+          "kind": "fn_leak",
+          "type": "ORG",
+          "value": "ООО «Ромашка-Девелопмент»"
+        },
+        {
+          "doc_id": "contract_00",
+          "kind": "fn_leak",
+          "type": "PER",
+          "value": "Иван Сергеевич Петров"
+        },
+        {
+          "doc_id": "contract_01",
+          "kind": "fn_leak",
+          "type": "ORG",
+          "value": "ООО «ТехноПромСнаб»"
+        },
+        {
+          "doc_id": "contract_01",
+          "kind": "fn_leak",
+          "type": "PER",
+          "value": "Мария Андреевна Соколова"
+        },
+        {
+          "doc_id": "contract_02",
+          "kind": "fn_leak",
+          "type": "ORG",
+          "value": "АО «Сибирский Тракт»"
+        }
+      ]
+    },
+    {
+      "config": "A2_struct_dict_exact",
+      "tp": 1120,
+      "fp": 0,
+      "fn": 200,
+      "precision": 1.0,
+      "recall": 0.8485,
+      "f1": 0.918,
+      "zero_leak_rate": 0.15,
+      "zero_leak_ci95": [
+        0.1,
+        0.2
+      ],
+      "hard_neg_specificity": 1.0,
+      "hard_neg_ci95": [
+        1.0,
+        1.0
+      ],
+      "latency_p50_ms": 0.26,
+      "latency_p95_ms": 0.54,
+      "zero_leak_by_genre": {
+        "adversarial": 0.0,
+        "business_email": 0.0,
+        "contract": 0.25,
+        "hr_onboarding": 0.5,
+        "support_ticket": 0.0
+      },
+      "recall_by_type": {
+        "ACCOUNT": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "ADDRESS": {
+          "tp": 80,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "BIRTHDATE": {
+          "tp": 80,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "CARD": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "EMAIL": {
+          "tp": 160,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "INN": {
+          "tp": 80,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "IP": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "KPP": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "MONEY": {
+          "tp": 80,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "OGRN": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "ORG": {
+          "tp": 80,
+          "fn": 40,
+          "recall": 0.6667
+        },
+        "PASSPORT": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "PER": {
+          "tp": 40,
+          "fn": 160,
+          "recall": 0.2
+        },
+        "PHONE": {
+          "tp": 200,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "PLATE": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "SNILS": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        }
+      },
+      "sample_errors": [
+        {
+          "doc_id": "contract_04",
+          "kind": "fn_leak",
+          "type": "ORG",
+          "value": "ООО «УралСтройКомплект»"
+        },
+        {
+          "doc_id": "contract_05",
+          "kind": "fn_leak",
+          "type": "ORG",
+          "value": "АО «Поволжье-Энерго»"
+        },
+        {
+          "doc_id": "contract_05",
+          "kind": "fn_leak",
+          "type": "PER",
+          "value": "Ольга Игоревна Кузнецова"
+        },
+        {
+          "doc_id": "contract_06",
+          "kind": "fn_leak",
+          "type": "ORG",
+          "value": "ООО «Каспий-Транс»"
+        },
+        {
+          "doc_id": "contract_06",
+          "kind": "fn_leak",
+          "type": "PER",
+          "value": "Сергей Олегович Смирнов"
+        }
+      ]
+    },
+    {
+      "config": "A3_struct_dict_morph",
+      "tp": 1200,
+      "fp": 0,
+      "fn": 120,
+      "precision": 1.0,
+      "recall": 0.9091,
+      "f1": 0.9524,
+      "zero_leak_rate": 0.5,
+      "zero_leak_ci95": [
+        0.43,
+        0.57
+      ],
+      "hard_neg_specificity": 1.0,
+      "hard_neg_ci95": [
+        1.0,
+        1.0
+      ],
+      "latency_p50_ms": 0.34,
+      "latency_p95_ms": 0.65,
+      "zero_leak_by_genre": {
+        "adversarial": 1.0,
+        "business_email": 0.25,
+        "contract": 0.25,
+        "hr_onboarding": 0.5,
+        "support_ticket": 0.5
+      },
+      "recall_by_type": {
+        "ACCOUNT": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "ADDRESS": {
+          "tp": 80,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "BIRTHDATE": {
+          "tp": 80,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "CARD": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "EMAIL": {
+          "tp": 160,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "INN": {
+          "tp": 80,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "IP": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "KPP": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "MONEY": {
+          "tp": 80,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "OGRN": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "ORG": {
+          "tp": 80,
+          "fn": 40,
+          "recall": 0.6667
+        },
+        "PASSPORT": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "PER": {
+          "tp": 120,
+          "fn": 80,
+          "recall": 0.6
+        },
+        "PHONE": {
+          "tp": 200,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "PLATE": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "SNILS": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        }
+      },
+      "sample_errors": [
+        {
+          "doc_id": "contract_04",
+          "kind": "fn_leak",
+          "type": "ORG",
+          "value": "ООО «УралСтройКомплект»"
+        },
+        {
+          "doc_id": "contract_05",
+          "kind": "fn_leak",
+          "type": "ORG",
+          "value": "АО «Поволжье-Энерго»"
+        },
+        {
+          "doc_id": "contract_05",
+          "kind": "fn_leak",
+          "type": "PER",
+          "value": "Ольга Игоревна Кузнецова"
+        },
+        {
+          "doc_id": "contract_06",
+          "kind": "fn_leak",
+          "type": "ORG",
+          "value": "ООО «Каспий-Транс»"
+        },
+        {
+          "doc_id": "contract_06",
+          "kind": "fn_leak",
+          "type": "PER",
+          "value": "Сергей Олегович Смирнов"
+        }
+      ]
+    },
+    {
+      "config": "A4_struct_ner",
+      "tp": 1320,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "zero_leak_rate": 1.0,
+      "zero_leak_ci95": [
+        1.0,
+        1.0
+      ],
+      "hard_neg_specificity": 1.0,
+      "hard_neg_ci95": [
+        1.0,
+        1.0
+      ],
+      "latency_p50_ms": 4.13,
+      "latency_p95_ms": 5.47,
+      "zero_leak_by_genre": {
+        "adversarial": 1.0,
+        "business_email": 1.0,
+        "contract": 1.0,
+        "hr_onboarding": 1.0,
+        "support_ticket": 1.0
+      },
+      "recall_by_type": {
+        "ACCOUNT": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "ADDRESS": {
+          "tp": 80,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "BIRTHDATE": {
+          "tp": 80,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "CARD": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "EMAIL": {
+          "tp": 160,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "INN": {
+          "tp": 80,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "IP": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "KPP": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "MONEY": {
+          "tp": 80,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "OGRN": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "ORG": {
+          "tp": 120,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "PASSPORT": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "PER": {
+          "tp": 200,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "PHONE": {
+          "tp": 200,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "PLATE": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "SNILS": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        }
+      },
+      "sample_errors": []
+    },
+    {
+      "config": "A5_full_hybrid",
+      "tp": 1320,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "zero_leak_rate": 1.0,
+      "zero_leak_ci95": [
+        1.0,
+        1.0
+      ],
+      "hard_neg_specificity": 1.0,
+      "hard_neg_ci95": [
+        1.0,
+        1.0
+      ],
+      "latency_p50_ms": 4.3,
+      "latency_p95_ms": 6.08,
+      "zero_leak_by_genre": {
+        "adversarial": 1.0,
+        "business_email": 1.0,
+        "contract": 1.0,
+        "hr_onboarding": 1.0,
+        "support_ticket": 1.0
+      },
+      "recall_by_type": {
+        "ACCOUNT": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "ADDRESS": {
+          "tp": 80,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "BIRTHDATE": {
+          "tp": 80,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "CARD": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "EMAIL": {
+          "tp": 160,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "INN": {
+          "tp": 80,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "IP": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "KPP": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "MONEY": {
+          "tp": 80,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "OGRN": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "ORG": {
+          "tp": 120,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "PASSPORT": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "PER": {
+          "tp": 200,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "PHONE": {
+          "tp": 200,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "PLATE": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "SNILS": {
+          "tp": 40,
+          "fn": 0,
+          "recall": 1.0
+        }
+      },
+      "sample_errors": []
+    }
+  ],
+  "rkn140_modes": {
+    "id": {
+      "rkn140_method": "rkn140_app2_p2_identifiers",
+      "docs_total": 240,
+      "exact_roundtrip_rate": 1.0,
+      "surrogate_checksum_valid": 0,
+      "surrogate_checksum_total": 0,
+      "surrogate_checksum_rate": null,
+      "audit_raw_pii_leaks": 0,
+      "encrypted_vault_raw_pii_leaks": 0,
+      "roundtrip_latency_p50_ms": 5.12,
+      "roundtrip_latency_p95_ms": 9.17,
+      "median_vault_bytes": 542
+    },
+    "surrogate": {
+      "rkn140_method": "rkn140_app2_p9_3_semantic_surrogates",
+      "docs_total": 240,
+      "exact_roundtrip_rate": 1.0,
+      "surrogate_checksum_valid": 200,
+      "surrogate_checksum_total": 200,
+      "surrogate_checksum_rate": 1.0,
+      "audit_raw_pii_leaks": 0,
+      "encrypted_vault_raw_pii_leaks": 0,
+      "roundtrip_latency_p50_ms": 5.61,
+      "roundtrip_latency_p95_ms": 8.77,
+      "median_vault_bytes": 746
+    }
+  }
+}

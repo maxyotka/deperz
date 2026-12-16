@@ -1,9 +1,12 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+.hypothesis/
 *.egg-info/
 build/
 dist/
 .env
+.env.*
 .venv/
+*.dpzv
 research/results/

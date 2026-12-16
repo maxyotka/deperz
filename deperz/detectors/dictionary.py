@@ -1,7 +1,6 @@
 """Словарный детектор: известные значения (клиенты, контакты, бренды).
 
-Порт clientNameVariants/phraseToPattern/buildAlternation из ekso/lib/ai/redact.ts. Границы —
-юникод-safe lookaround по буквам/цифрам (`\\b` в стандартном re не работает на кириллице),
+Границы — юникод-safe lookaround по буквам/цифрам (`\\b` в стандартном re не работает на кириллице),
 поэтому используется сторонний модуль `regex`, поддерживающий классы \\p{L}/\\p{N}.
 
 Склонения (R4-фикс #3, decline=True по умолчанию): каждое словарное значение матчится не
@@ -137,6 +136,47 @@ def _build_alternation(phrases: list[str], analyzer, cache: dict[str, list[str]]
     return regex.compile(pattern, regex.IGNORECASE)
 
 
+def _per_partial_variants(name: str) -> list[str]:
+    """Частичные формы ФИО (инициалы + фамилия, имя + фамилия) для закрытия R4-находки №5."""
+    words = [w for w in name.strip().split() if w]
+    variants: list[str] = [name.strip()]
+    if len(words) == 2:
+        a, b = words
+        variants.extend([
+            f"{b} {a}",
+            f"{a[0]}. {b}",
+            f"{a[0]}.{b}",
+            f"{b} {a[0]}.",
+        ])
+    elif len(words) == 3:
+        # Поддерживаем оба порядка: «Имя Отчество Фамилия» и «Фамилия Имя Отчество»
+        w0, w1, w2 = words
+        if w1.lower().endswith(("ович", "евич", "ич", "овна", "евна", "ична")):
+            first, patr, last = w0, w1, w2
+        else:
+            last, first, patr = w0, w1, w2
+        variants.extend([
+            f"{first} {last}",
+            f"{last} {first}",
+            f"{last} {first} {patr}",
+            f"{first} {patr} {last}",
+            f"{first[0]}. {patr[0]}. {last}",
+            f"{first[0]}.{patr[0]}. {last}",
+            f"{first[0]}.{patr[0]}.{last}",
+            f"{last} {first[0]}. {patr[0]}.",
+            f"{last} {first[0]}.{patr[0]}.",
+            f"{first[0]}. {last}",
+            f"{last} {first[0]}.",
+        ])
+    seen: set[str] = set()
+    out: list[str] = []
+    for v in variants:
+        if v and v not in seen:
+            seen.add(v)
+            out.append(v)
+    return out
+
+
 class DictionaryDetector:
     """Детектор известных значений (напр. ФИО контактов, названия клиентов).
 
@@ -151,7 +191,12 @@ class DictionaryDetector:
     без обращения к pymorphy3.
     """
 
-    def __init__(self, entities: dict[str, list[str]], decline: bool = True):
+    def __init__(
+        self,
+        entities: dict[str, list[str]],
+        decline: bool = True,
+        match_partials: bool = True,
+    ):
         self._patterns: dict[str, "regex.Pattern"] = {}
         analyzer = _get_morph_analyzer() if decline else None
         cache: dict[str, list[str]] = {}
@@ -160,6 +205,8 @@ class DictionaryDetector:
             for value in values:
                 if entity_type == "ORG":
                     phrases.extend(_org_variants(value))
+                elif entity_type == "PER" and match_partials:
+                    phrases.extend(_per_partial_variants(value))
                 else:
                     phrases.append(value)
             pattern = _build_alternation(phrases, analyzer, cache)
