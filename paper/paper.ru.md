@@ -3,6 +3,7 @@
 **Автор:** Максим Гундырев (независимый исследователь, Gundyrev Labs)  
 **Дата:** 16 декабря 2026 г.  
 **Версия:** 1.0 (ПО: `deperz` v0.2.0, GNU GPLv3)  
+**DOI:** [10.5281/zenodo.25318412](https://doi.org/10.5281/zenodo.25318412) (все версии: [10.5281/zenodo.25318411](https://doi.org/10.5281/zenodo.25318411))  
 **Репозиторий:** [github.com/maxyotka/deperz](https://github.com/maxyotka/deperz)  
 **Интерактивный стенд:** [labs.gundyrev.com/deperz.html](https://labs.gundyrev.com/deperz.html)
 

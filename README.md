@@ -1,5 +1,7 @@
 # deperz
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25318412.svg)](https://doi.org/10.5281/zenodo.25318412)
+
 **Reversible PII de-identification for cross-border LLM workflows under Russian Federal Law 152-FZ and Roskomnadzor (RKN) Order No. 140.**
 
 `deperz` is a local, deterministic-first privacy gateway library and CLI for Russian and mixed business text. Before sending prompts to external LLM APIs, `deperz` replaces personal data (PII) using either of the two legal anonymization methods defined in **RKN Order No. 140 (19 June 2025, effective 1 September 2025)**:

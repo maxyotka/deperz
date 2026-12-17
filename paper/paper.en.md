@@ -3,6 +3,7 @@
 **Author:** Maxim Gundyrev (Independent Researcher, Gundyrev Labs)  
 **Date:** December 16, 2026  
 **Version:** 1.0 (Software: `deperz` v0.2.0, GNU GPLv3)  
+**DOI:** [10.5281/zenodo.25318412](https://doi.org/10.5281/zenodo.25318412) (All versions: [10.5281/zenodo.25318411](https://doi.org/10.5281/zenodo.25318411))  
 **Repository:** [github.com/maxyotka/deperz](https://github.com/maxyotka/deperz)  
 **Interactive Companion:** [labs.gundyrev.com/deperz.html](https://labs.gundyrev.com/deperz.html)
 

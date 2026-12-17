@@ -3,10 +3,18 @@ title: "deperz: Reversible PII De-Identification for Cross-Border LLM Workflows 
 message: "If you use deperz or the 152-FZ de-identification benchmark in your research, please cite it as below."
 type: software
 version: 0.2.0
+doi: "10.5281/zenodo.25318412"
 date-released: 2026-12-16
 license: GPL-3.0-or-later
 repository-code: "https://github.com/maxyotka/deperz"
 url: "https://labs.gundyrev.com/deperz.html"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25318412"
+    description: "Version v0.2.0 archived on Zenodo"
+  - type: doi
+    value: "10.5281/zenodo.25318411"
+    description: "Concept DOI (all versions of deperz)"
 authors:
   - family-names: "Gundyrev"
     given-names: "Maxim"
