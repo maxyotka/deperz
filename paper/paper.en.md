@@ -1,6 +1,6 @@
 # Reversible Text De-Identification for Cross-Border LLM Workflows under Russian Federal Law 152-FZ and RKN Order No. 140
 
-**Author:** Maxim Gundyrev (Independent Researcher, Gundyrev Labs)  
+**Author:** Maksim Gundyrev (Independent Researcher, Gundyrev Labs) · ORCID: [0009-0001-1711-5395](https://orcid.org/0009-0001-1711-5395)  
 **Date:** December 16, 2026  
 **Version:** 1.0 (Software: `deperz` v0.2.0, GNU GPLv3)  
 **DOI:** [10.5281/zenodo.25318412](https://doi.org/10.5281/zenodo.25318412) (All versions: [10.5281/zenodo.25318411](https://doi.org/10.5281/zenodo.25318411))  

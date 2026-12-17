@@ -1,6 +1,7 @@
 # deperz
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25318412.svg)](https://doi.org/10.5281/zenodo.25318412)
+[![ORCID](https://img.shields.io/badge/ORCID-0009--0001--1711--5395-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0001-1711-5395)
 
 **Reversible PII de-identification for cross-border LLM workflows under Russian Federal Law 152-FZ and Roskomnadzor (RKN) Order No. 140.**
 
