@@ -1,89 +1,61 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
-\usepackage[T1,T2A]{fontenc}
-\usepackage[english]{babel}
-\usepackage{amsmath,amssymb}
-\usepackage{booktabs}
-\usepackage{hyperref}
-\usepackage{geometry}
-\geometry{margin=2.5cm}
+\usepackage[T2A,T1]{fontenc}
+\usepackage[russian,english]{babel}
+\usepackage{booktabs,amsmath,hyperref,geometry}
+\geometry{margin=2.2cm}
 
-\title{Reversible Text De-Identification for Cross-Border LLM Workflows under Russian Federal Law 152-FZ and RKN Order No.\ 140}
-\author{Maksim Gundyrev \\ Independent Researcher, Gundyrev Labs \\ ORCID: \href{https://orcid.org/0009-0001-1711-5395}{0009-0001-1711-5395} \\ \texttt{ma@gundyrev.com} \\ \url{https://github.com/maxyotka/deperz} \\ DOI: \href{https://doi.org/10.5281/zenodo.25318412}{10.5281/zenodo.25318412}}
-\date{December 16, 2026}
+\title{Reversible Text De-Identification for Cross-Border LLM Workflows under Russian Federal Law 152-FZ and RKN Order No.~140}
+\author{Maxim Gundyrev \\ Independent Researcher, Gundyrev Labs (\texttt{ma@gundyrev.com}) \\ ORCID: \texttt{0009-0001-1711-5395}}
+\date{December 17, 2026 (v1.3, Report \texttt{GL-TR-2026-01}, \texttt{deperz v0.3.0})}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Sending Russian business documents to external Large Language Model (LLM) APIs creates acute legal exposure under Russian Federal Law No.\ 152-FZ (Art.\ 12 cross-border transfer; Art.\ 18(5) localization) and Code of Administrative Offenses Art.\ 13.11 (fines up to 15M RUB and repeated-leak turnover penalties of 1--3\%, 25M--500M RUB). Standard entity-level NLP benchmarks report aggregate F1 scores that conceal catastrophic document-level leakage. We present \texttt{deperz} (v0.2.0, GNU GPLv3), a local reversible de-identification gateway engineered around Roskomnadzor (RKN) Order No.\ 140 of 19 June 2025 (effective 1 September 2025). The system implements both statutory reversible methods---identifier substitution (\texttt{mode="id"}, Appendix 2, \S\S 2--3) and morphologically consistent semantic surrogate substitution (\texttt{mode="surrogate"}, Appendix 2, \S 9(3))---paired with an isolated encrypted key store (\texttt{Vault}) and a PII-free JSONL audit log (\texttt{AuditLog}, Appendix 1, \S 1(7)). On a reproducible 240-document synthetic Russian business benchmark (1,320 gold entities across 16 PII types, 40 regulatory hard negatives, and 40 adversarial cases), structural detectors alone achieve $F_1 = 0.8621$ yet $0.0000$ Document-Level Zero-Leak Rate (ZLR); exact dictionary matching lifts ZLR only to $0.1500$ due to Russian inflection; morphological dictionary expansion + partial name forms reaches $0.5000$; and the hardened hybrid pipeline achieves $\text{ZLR} = 1.0000$ (95\% CI $[1.00, 1.00]$) and $1.0000$ Hard-Negative Specificity (up from $0.6250$) at $4.30\text{ ms}$ median latency. Both RKN-140 modes achieve $1.0000$ exact round-trip fidelity, $1.0000$ surrogate checksum validity, and $0$ raw PII leaks in audit logs and encrypted vaults.
+Sending Russian business documents to foreign LLM APIs triggers Federal Law No.~152-FZ (Art.~12 cross-border transfer; Art.~18(5) domestic primary storage) and KoAP RF Art.~13.11 (RUB 3--15M fines for mass leaks of $\ge 1{,}000$ subjects under Parts 12--14; 1--3\% revenue turnover fines of RUB 20--500M under Part~15 for repeat general-PII leaks; zero subject floor for special/biometric PII under Parts 16--17). Entity-level $F_1$ masks document-level exposure: at $F_1 = 0.9524$, half of outgoing documents still leak, breaching the 1,000-subject threshold in 1,334 documents ($\approx 6.7$ working days at 200 docs/day, worst-case bound). We evaluate \texttt{deperz v0.3.0} (GNU GPLv3), an open-source domestic gateway implementing both statutory modes of RKN Order No.~140 (19.06.2025)---\texttt{mode="id"} and morphologically consistent \texttt{mode="surrogate"}---backed by an isolated TTL-enforced \texttt{Vault} and PII-free \texttt{AuditLog}. On \texttt{Dev} ($N=240$, 1,320 entities), full hybrid \texttt{A5} achieves $\mathrm{ZLR}=1.0000$ (exact Clopper--Pearson 95\% CI $[0.9817, 1.0000]$) and $\mathrm{HN\text{-}Spec}=1.0000$ ($[0.9119, 1.0000]$) at $4.30\text{ ms}$ median latency. On an independent zero-shot \texttt{Held-Out} set ($N=160$, 696 entities, 0\% dictionary overlap, 40 unseen regulatory/technical hard negatives), \texttt{A5} preserves $\mathrm{ZLR}=1.0000$ ($120/120$, $[0.9697, 1.0000]$) vs.\ $0.0000$ (raw Natasha), $0.0000$ (naive regex), and $0.2000$ (DIY Regex+Natasha), while exposing four concrete false-positive modes ($\mathrm{HN\text{-}Spec}=0.4750$, $19/40$, $F_1=0.9640$). Across 240 live \texttt{deepseek-flash} API calls, both modes preserve $1.0000$ on JSON extraction ($N=30$, 150 fields) and dual-party contract roles ($N=20$), while \texttt{mode="surrogate"} preserves Russian grammatical gender agreement in $30/30$ replies vs.\ $14/30$ for \texttt{mode="id"} (exact paired McNemar $p = 3.1 \times 10^{-5}$).
 \end{abstract}
 
-\section{Introduction}
-Integrating frontier LLMs into Russian enterprise workflows exposes raw personal data (PII) in inflected Russian text to cross-border transfer controls under Federal Law No.\ 152-FZ~\cite{fz152_2006}, Roskomnadzor Order No.\ 140~\cite{rkn_order_140_2025}, and administrative penalties under KoAP RF Art.\ 13.11~\cite{koap_13_11_2026}. We investigate three research questions:
-\begin{enumerate}
-  \item \textbf{RQ1 (Legal-to-Technical Mapping):} How do 152-FZ and RKN Order No.\ 140 translate into verifiable gateway invariants?
-  \item \textbf{RQ2 (Detection Ablation):} How do entity F1, Document-Level Zero-Leak Rate (ZLR), and Hard-Negative Specificity behave across structural, dictionary, and hybrid NER configurations?
-  \item \textbf{RQ3 (Statutory Modes):} What are the fidelity, checksum, security, and latency trade-offs between \texttt{mode="id"} and \texttt{mode="surrogate"}?
-\end{enumerate}
+\section{Introduction \& Legal Compliance}
+A domestic reversible gateway inside Russia resolves the practical 152-FZ barrier for foreign LLMs when primary storage and the local mapping table (\texttt{Vault}) stay in Russia (Art.~18(5)), outbound text follows RKN Order No.~140 Annex~2 (\S\S~2--3 or \S~9(3)), the external provider cannot identify any individual without \texttt{Vault} (Art.~3(1), 3(9); GDPR Recital~26 analogy), and \texttt{AuditLog} records zero raw PII (Annex~1 \S~1(7)). High-risk operators should pair the gateway with internal policies, Art.~12 review, and certified SKZI (FSB Order No.~378) where legally mandated.
 
-\section{Background and Related Work}
-Under Art.\ 3(9) of 152-FZ, anonymization prevents identifying a subject without additional information; like GDPR Art.\ 4(5) pseudonymization~\cite{gdpr_2016}, reversible de-identification requires strict key separation. RKN Order No.\ 140 (effective 1 September 2025) formalizes the identifier method (Appendix 2, \S\S 2--3), semantic substitution with unrelated synthetic values (Appendix 2, \S 9(3)), separate key storage (Appendix 1, \S 1(6)), and operation accounting (Appendix 1, \S 1(7)). Prior NLP work~\cite{lison2021anonymisation,pilan2022text} highlights the gap between entity F1 and re-identification risk. Existing tools include Microsoft Presidio~\cite{presidio_microsoft}, Natasha~\cite{natasha_nlp}, and pymorphy3~\cite{korobov2015morphological}.
-
-\section{Methodology}
-\texttt{deperz} combines deterministic structural detectors (14 types with INN/OGRN/SNILS/Luhn checksums and Cyrillic email homoglyph normalization), a morphologically inflected dictionary with partial name forms, and Natasha NER with a regulatory/imperative post-filter. Both RKN-140 modes emit an isolated \texttt{Vault} (TTL + PBKDF2-HMAC-SHA256 Encrypt-then-MAC) and PII-free JSONL \texttt{AuditLog}. Evaluation uses a deterministic 240-document synthetic corpus (\texttt{seed=20261216}, 1,320 gold entities, 6 genres, 50\% dictionary coverage).
-
-\section{Results}
+\section{Empirical Results}
 \begin{table}[h]
 \centering
-\caption{Detector ablation on the 240-document Russian 152-FZ benchmark (1,320 gold entities).}
+\small
+\caption{Independent zero-shot \texttt{Held-Out} ($N=160$, 696 entities, 0\% dictionary overlap) vs.\ external baselines (exact Clopper--Pearson 95\% CIs).}
 \begin{tabular}{lcccccc}
 \toprule
-Configuration & P & R & F1 & Doc ZLR (95\% CI) & HN-Spec & p50 (ms) \\
+System & P & R & $F_1$ & Doc ZLR ($k/120$) & HN-Spec ($k/40$) & p50 ms \\
 \midrule
-A1: Structural only & 1.0000 & 0.7576 & 0.8621 & 0.0000 [0.00, 0.00] & 1.0000 & 0.21 \\
-A2: + Dict (exact) & 1.0000 & 0.8485 & 0.9180 & 0.1500 [0.10, 0.20] & 1.0000 & 0.26 \\
-A3: + Dict (morph+partials) & 1.0000 & 0.9091 & 0.9524 & 0.5000 [0.43, 0.57] & 1.0000 & 0.34 \\
-A4*: + NER (pre-hardening) & 0.9851 & 1.0000 & 0.9925 & 1.0000 [1.00, 1.00] & 0.6250 & 4.83 \\
-A5: Full Hybrid (hardened) & \textbf{1.0000} & \textbf{1.0000} & \textbf{1.0000} & \textbf{1.0000} [1.00, 1.00] & \textbf{1.0000} & 4.30 \\
+B1: Raw Natasha NER & 0.7934 & 0.2759 & 0.4094 & 0.0000 [0.0000, 0.0303] & 0.5000 [0.3380, 0.6620] & 7.07 \\
+B2: Naive Regex & 0.9767 & 0.4828 & 0.6462 & 0.0000 [0.0000, 0.0303] & 0.8500 [0.7016, 0.9429] & 0.07 \\
+B3: Naive Regex + Natasha & 0.9010 & 0.7586 & 0.8237 & 0.2000 [0.1325, 0.2828] & 0.4000 [0.2486, 0.5667] & 7.46 \\
+A3: deperz no NER & 0.9844 & 0.7241 & 0.8344 & 0.0000 [0.0000, 0.0303] & 0.8500 [0.7016, 0.9429] & 0.91 \\
+A4: deperz struct + NER & 0.9305 & \textbf{1.0000} & 0.9640 & \textbf{1.0000} [0.9697, 1.0000] & 0.4750 [0.3151, 0.6387] & 8.26 \\
+\textbf{A5: deperz full hybrid} & \textbf{0.9305} & \textbf{1.0000} & \textbf{0.9640} & \textbf{1.0000} [0.9697, 1.0000] & \textbf{0.4750} [0.3151, 0.6387] & \textbf{7.38} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[h]
 \centering
-\caption{Comparison of statutory RKN Order No.\ 140 modes ($N=240$, full hybrid A5).}
-\begin{tabular}{lcc}
-\toprule
-Metric & \texttt{mode="id"} (\S\S 2--3) & \texttt{mode="surrogate"} (\S 9(3)) \\
-\midrule
-Exact Round-Trip Fidelity & 1.0000 (240/240) & 1.0000 (240/240) \\
-Surrogate Checksum Validity & N/A & 1.0000 (200/200) \\
-Raw PII Leaks (AuditLog / Encrypted Vault) & 0 / 0 & 0 / 0 \\
-Round-Trip Latency p50 / p95 & 5.12 ms / 7.80 ms & 5.61 ms / 8.40 ms \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[h]
-\centering
-\caption{Live LLM downstream utility (\texttt{deepseek-flash}, 60 API calls, $T=0.0$).}
+\small
+\caption{Live \texttt{deepseek-flash} utility benchmark (240 API calls, $T=0.0$). Exact paired McNemar for gender agreement (\texttt{id} vs.\ \texttt{surrogate}): $p = 3.1 \times 10^{-5}$.}
 \begin{tabular}{lccc}
 \toprule
-Downstream Metric & \texttt{raw} (oracle) & \texttt{mode="id"} & \texttt{mode="surrogate"} \\
+Task \& Metric & \texttt{raw} & \texttt{mode="id"} & \texttt{mode="surrogate"} \\
 \midrule
-Extraction: Field Recovery (50 fields) & 1.0000 & 1.0000 & 1.0000 \\
-Extraction: Exact Document Match (10 docs) & 1.0000 & 1.0000 & 1.0000 \\
-Reply: Sender Name Preserved (10 docs) & 1.0000 & 1.0000 & 1.0000 \\
-Reply: Russian Gender Agreement (5M / 5F) & 1.0000 & 0.5000 & \textbf{1.0000} \\
-Reply: Zero Restored Artifacts & 1.0000 & 1.0000 & 1.0000 \\
+Task 1. JSON ($N=30$, 150 fields): field / doc & 1.0000 / 1.0000 & 1.0000 / 1.0000 & 1.0000 / 1.0000 \\
+Task 2. Reply ($N=30$, 15M/15F): name preserved & 0.9667 (29/30) & 0.9667 (29/30) & \textbf{1.0000 (30/30)} \\
+Task 2. Reply: gender agreement & 1.0000 (30/30) & 0.4667 (14/30) & \textbf{1.0000 (30/30)} \\
+Task 3. Dual-party contract ($N=20$): zero role swaps & 1.0000 (20/20) & 1.0000 (20/20) & 1.0000 (20/20) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{Threats to Validity and Conclusion}
-Synthetic corpus perfection does not guarantee zero leaks on adversarial obfuscation (letter-spaced names, dot-delimited phones) or contextual quasi-identifiers. Technical de-identification fulfills the technical controls of RKN Order No.\ 140 while organizational duties under 152-FZ remain with the operator. All 89 tests and benchmark results reproduce offline via \texttt{python -m pytest -q} and \texttt{python research/benchmark\_152fz.py --verify}.
-
+\section{Reproducibility}
+Code, benchmarks, and saved JSON outputs (DOI \texttt{10.5281/zenodo.25318412}): \url{https://github.com/maxyotka/deperz}.
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}
