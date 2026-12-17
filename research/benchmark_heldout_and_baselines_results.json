@@ -1,0 +1,1666 @@
+{
+  "deperz_version": "0.3.0",
+  "heldout_seed": 20261217,
+  "heldout_docs_total": 160,
+  "heldout_pii_docs": 120,
+  "heldout_hard_negatives": 40,
+  "heldout_entities_total": 696,
+  "dev_results": [
+    {
+      "system": "B1_raw_natasha",
+      "tp": 320,
+      "fp": 55,
+      "fn": 1000,
+      "precision": 0.8533,
+      "recall": 0.2424,
+      "f1": 0.3776,
+      "doc_zero_leak_rate": 0.0,
+      "doc_zero_leak_k_n": "0/200",
+      "doc_zero_leak_ci95_cp": [
+        0.0,
+        0.0183
+      ],
+      "hard_neg_specificity": 0.125,
+      "hard_neg_k_n": "5/40",
+      "hard_neg_ci95_cp": [
+        0.0419,
+        0.268
+      ],
+      "latency_p50_ms": 9.88,
+      "latency_p95_ms": 32.87,
+      "genre_zlr": {
+        "adversarial": 0.0,
+        "business_email": 0.0,
+        "contract": 0.0,
+        "hr_onboarding": 0.0,
+        "support_ticket": 0.0
+      },
+      "by_type_fn": {
+        "ACCOUNT": 40,
+        "ADDRESS": 80,
+        "BIRTHDATE": 80,
+        "CARD": 40,
+        "EMAIL": 160,
+        "INN": 80,
+        "IP": 40,
+        "KPP": 40,
+        "MONEY": 80,
+        "OGRN": 40,
+        "PASSPORT": 40,
+        "PHONE": 200,
+        "PLATE": 40,
+        "SNILS": 40
+      },
+      "fn_examples": [
+        {
+          "doc_id": "contract_00",
+          "genre": "contract",
+          "type": "INN",
+          "value": "ИНН 7773887720"
+        },
+        {
+          "doc_id": "contract_00",
+          "genre": "contract",
+          "type": "KPP",
+          "value": "КПП 773601001"
+        },
+        {
+          "doc_id": "contract_00",
+          "genre": "contract",
+          "type": "OGRN",
+          "value": "ОГРН 1999409078491"
+        },
+        {
+          "doc_id": "contract_00",
+          "genre": "contract",
+          "type": "ACCOUNT",
+          "value": "р/с 40702810135708233352"
+        },
+        {
+          "doc_id": "contract_00",
+          "genre": "contract",
+          "type": "MONEY",
+          "value": "496 000 руб."
+        },
+        {
+          "doc_id": "contract_00",
+          "genre": "contract",
+          "type": "PHONE",
+          "value": "+7 992 773-65-83"
+        },
+        {
+          "doc_id": "contract_00",
+          "genre": "contract",
+          "type": "EMAIL",
+          "value": "contract0@client-demo.ru"
+        },
+        {
+          "doc_id": "contract_01",
+          "genre": "contract",
+          "type": "INN",
+          "value": "ИНН 7895227739"
+        },
+        {
+          "doc_id": "contract_01",
+          "genre": "contract",
+          "type": "KPP",
+          "value": "КПП 772301001"
+        },
+        {
+          "doc_id": "contract_01",
+          "genre": "contract",
+          "type": "OGRN",
+          "value": "ОГРН 1998960117396"
+        },
+        {
+          "doc_id": "contract_01",
+          "genre": "contract",
+          "type": "ACCOUNT",
+          "value": "р/с 40702810671086757082"
+        },
+        {
+          "doc_id": "contract_01",
+          "genre": "contract",
+          "type": "MONEY",
+          "value": "95 000 руб."
+        }
+      ],
+      "fp_examples": [
+        {
+          "doc_id": "neg_00",
+          "vault": {
+            "[ORG_1]": "СП 1.13130.2020"
+          },
+          "text": "[Запрос 1] Что требует СП 1.13130.2020 для складских помещений класса Ф5.1 при высоте стеллажей 6 м?"
+        },
+        {
+          "doc_id": "neg_01",
+          "vault": {
+            "[ORG_1]": "ПП"
+          },
+          "text": "[Запрос 2] Согласно ФЗ-152 и ПП РФ № 87 требуется разделение контуров обработки и локальные акты оператора."
+        },
+        {
+          "doc_id": "neg_02",
+          "vault": {
+            "[ORG_1]": "МЧС"
+          },
+          "text": "[Запрос 3] Приказ МЧС № 533 от 15.04.2024 и Приказ РКН № 140 от 19.06.2025 устанавливают обязательные процедуры."
+        },
+        {
+          "doc_id": "neg_03",
+          "vault": {
+            "[ORG_1]": "ЕГРЮЛ"
+          },
+          "text": "[Запрос 4] Проверьте выписку из ЕГРЮЛ и сопоставьте коды ОКПД2 с требованиями 44-ФЗ и ГОСТ Р 50577."
+        },
+        {
+          "doc_id": "neg_04",
+          "vault": {
+            "[PER_1]": "Подготовь"
+          },
+          "text": "[Запрос 5] Подготовь сводку по таймаутам: диапазон 10000-30000 ms, версия протокола v2.4.1, порт 8443."
+        },
+        {
+          "doc_id": "neg_06",
+          "vault": {
+            "[PER_1]": "Оцени",
+            "[ORG_1]": "ФСТЭК",
+            "[PER_2]": "Минцифры"
+          },
+          "text": "[Запрос 7] Оцени риск по методике ФСТЭК и приказу Минцифры № 486 без передачи данных во внешний контур."
+        },
+        {
+          "doc_id": "neg_07",
+          "vault": {
+            "[ORG_1]": "ПБ",
+            "[ORG_2]": "СП 4.13130.2013",
+            "[ORG_3]": "ПП"
+          },
+          "text": "[Запрос 8] Согласуй чек-лист проверки ПБ по СП 4.13130.2013 и ПП РФ № 1479 в срок до 20.12.2026."
+        },
+        {
+          "doc_id": "neg_08",
+          "vault": {
+            "[ORG_1]": "СП 1.13130.2020"
+          },
+          "text": "[Запрос 9] Что требует СП 1.13130.2020 для складских помещений класса Ф5.1 при высоте стеллажей 6 м?"
+        },
+        {
+          "doc_id": "neg_09",
+          "vault": {
+            "[ORG_1]": "ПП"
+          },
+          "text": "[Запрос 10] Согласно ФЗ-152 и ПП РФ № 87 требуется разделение контуров обработки и локальные акты оператора."
+        },
+        {
+          "doc_id": "neg_10",
+          "vault": {
+            "[ORG_1]": "МЧС"
+          },
+          "text": "[Запрос 11] Приказ МЧС № 533 от 15.04.2024 и Приказ РКН № 140 от 19.06.2025 устанавливают обязательные процедуры."
+        },
+        {
+          "doc_id": "neg_11",
+          "vault": {
+            "[ORG_1]": "ЕГРЮЛ"
+          },
+          "text": "[Запрос 12] Проверьте выписку из ЕГРЮЛ и сопоставьте коды ОКПД2 с требованиями 44-ФЗ и ГОСТ Р 50577."
+        },
+        {
+          "doc_id": "neg_12",
+          "vault": {
+            "[PER_1]": "Подготовь"
+          },
+          "text": "[Запрос 13] Подготовь сводку по таймаутам: диапазон 10000-30000 ms, версия протокола v2.4.1, порт 8443."
+        }
+      ]
+    },
+    {
+      "system": "B2_naive_regex",
+      "tp": 600,
+      "fp": 0,
+      "fn": 720,
+      "precision": 1.0,
+      "recall": 0.4545,
+      "f1": 0.625,
+      "doc_zero_leak_rate": 0.0,
+      "doc_zero_leak_k_n": "0/200",
+      "doc_zero_leak_ci95_cp": [
+        0.0,
+        0.0183
+      ],
+      "hard_neg_specificity": 1.0,
+      "hard_neg_k_n": "40/40",
+      "hard_neg_ci95_cp": [
+        0.9119,
+        1.0
+      ],
+      "latency_p50_ms": 0.07,
+      "latency_p95_ms": 0.13,
+      "genre_zlr": {
+        "adversarial": 0.0,
+        "business_email": 0.0,
+        "contract": 0.0,
+        "hr_onboarding": 0.0,
+        "support_ticket": 0.0
+      },
+      "by_type_fn": {
+        "ADDRESS": 80,
+        "BIRTHDATE": 80,
+        "EMAIL": 40,
+        "KPP": 40,
+        "MONEY": 80,
+        "OGRN": 40,
+        "ORG": 120,
+        "PER": 200,
+        "PLATE": 40
+      },
+      "fn_examples": [
+        {
+          "doc_id": "contract_00",
+          "genre": "contract",
+          "type": "ORG",
+          "value": "ООО «Ромашка-Девелопмент»"
+        },
+        {
+          "doc_id": "contract_00",
+          "genre": "contract",
+          "type": "KPP",
+          "value": "КПП 773601001"
+        },
+        {
+          "doc_id": "contract_00",
+          "genre": "contract",
+          "type": "OGRN",
+          "value": "ОГРН 1999409078491"
+        },
+        {
+          "doc_id": "contract_00",
+          "genre": "contract",
+          "type": "PER",
+          "value": "Иван Сергеевич Петров"
+        },
+        {
+          "doc_id": "contract_00",
+          "genre": "contract",
+          "type": "MONEY",
+          "value": "496 000 руб."
+        },
+        {
+          "doc_id": "contract_01",
+          "genre": "contract",
+          "type": "ORG",
+          "value": "ООО «ТехноПромСнаб»"
+        },
+        {
+          "doc_id": "contract_01",
+          "genre": "contract",
+          "type": "KPP",
+          "value": "КПП 772301001"
+        },
+        {
+          "doc_id": "contract_01",
+          "genre": "contract",
+          "type": "OGRN",
+          "value": "ОГРН 1998960117396"
+        },
+        {
+          "doc_id": "contract_01",
+          "genre": "contract",
+          "type": "PER",
+          "value": "Мария Андреевна Соколова"
+        },
+        {
+          "doc_id": "contract_01",
+          "genre": "contract",
+          "type": "MONEY",
+          "value": "95 000 руб."
+        },
+        {
+          "doc_id": "contract_02",
+          "genre": "contract",
+          "type": "ORG",
+          "value": "АО «Сибирский Тракт»"
+        },
+        {
+          "doc_id": "contract_02",
+          "genre": "contract",
+          "type": "KPP",
+          "value": "КПП 773401001"
+        }
+      ],
+      "fp_examples": []
+    },
+    {
+      "system": "B3_naive_regex_natasha",
+      "tp": 920,
+      "fp": 55,
+      "fn": 400,
+      "precision": 0.9436,
+      "recall": 0.697,
+      "f1": 0.8017,
+      "doc_zero_leak_rate": 0.0,
+      "doc_zero_leak_k_n": "0/200",
+      "doc_zero_leak_ci95_cp": [
+        0.0,
+        0.0183
+      ],
+      "hard_neg_specificity": 0.125,
+      "hard_neg_k_n": "5/40",
+      "hard_neg_ci95_cp": [
+        0.0419,
+        0.268
+      ],
+      "latency_p50_ms": 8.43,
+      "latency_p95_ms": 24.7,
+      "genre_zlr": {
+        "adversarial": 0.0,
+        "business_email": 0.0,
+        "contract": 0.0,
+        "hr_onboarding": 0.0,
+        "support_ticket": 0.0
+      },
+      "by_type_fn": {
+        "ADDRESS": 80,
+        "BIRTHDATE": 80,
+        "EMAIL": 40,
+        "KPP": 40,
+        "MONEY": 80,
+        "OGRN": 40,
+        "PLATE": 40
+      },
+      "fn_examples": [
+        {
+          "doc_id": "contract_00",
+          "genre": "contract",
+          "type": "KPP",
+          "value": "КПП 773601001"
+        },
+        {
+          "doc_id": "contract_00",
+          "genre": "contract",
+          "type": "OGRN",
+          "value": "ОГРН 1999409078491"
+        },
+        {
+          "doc_id": "contract_00",
+          "genre": "contract",
+          "type": "MONEY",
+          "value": "496 000 руб."
+        },
+        {
+          "doc_id": "contract_01",
+          "genre": "contract",
+          "type": "KPP",
+          "value": "КПП 772301001"
+        },
+        {
+          "doc_id": "contract_01",
+          "genre": "contract",
+          "type": "OGRN",
+          "value": "ОГРН 1998960117396"
+        },
+        {
+          "doc_id": "contract_01",
+          "genre": "contract",
+          "type": "MONEY",
+          "value": "95 000 руб."
+        },
+        {
+          "doc_id": "contract_02",
+          "genre": "contract",
+          "type": "KPP",
+          "value": "КПП 773401001"
+        },
+        {
+          "doc_id": "contract_02",
+          "genre": "contract",
+          "type": "OGRN",
+          "value": "ОГРН 1995226727770"
+        },
+        {
+          "doc_id": "contract_02",
+          "genre": "contract",
+          "type": "MONEY",
+          "value": "454 000 руб."
+        },
+        {
+          "doc_id": "contract_03",
+          "genre": "contract",
+          "type": "KPP",
+          "value": "КПП 772101001"
+        },
+        {
+          "doc_id": "contract_03",
+          "genre": "contract",
+          "type": "OGRN",
+          "value": "ОГРН 1999896408125"
+        },
+        {
+          "doc_id": "contract_03",
+          "genre": "contract",
+          "type": "MONEY",
+          "value": "856 000 руб."
+        }
+      ],
+      "fp_examples": [
+        {
+          "doc_id": "neg_00",
+          "vault": {
+            "[ORG_1]": "СП 1.13130.2020"
+          },
+          "text": "[Запрос 1] Что требует СП 1.13130.2020 для складских помещений класса Ф5.1 при высоте стеллажей 6 м?"
+        },
+        {
+          "doc_id": "neg_01",
+          "vault": {
+            "[ORG_1]": "ПП"
+          },
+          "text": "[Запрос 2] Согласно ФЗ-152 и ПП РФ № 87 требуется разделение контуров обработки и локальные акты оператора."
+        },
+        {
+          "doc_id": "neg_02",
+          "vault": {
+            "[ORG_1]": "МЧС"
+          },
+          "text": "[Запрос 3] Приказ МЧС № 533 от 15.04.2024 и Приказ РКН № 140 от 19.06.2025 устанавливают обязательные процедуры."
+        },
+        {
+          "doc_id": "neg_03",
+          "vault": {
+            "[ORG_1]": "ЕГРЮЛ"
+          },
+          "text": "[Запрос 4] Проверьте выписку из ЕГРЮЛ и сопоставьте коды ОКПД2 с требованиями 44-ФЗ и ГОСТ Р 50577."
+        },
+        {
+          "doc_id": "neg_04",
+          "vault": {
+            "[PER_1]": "Подготовь"
+          },
+          "text": "[Запрос 5] Подготовь сводку по таймаутам: диапазон 10000-30000 ms, версия протокола v2.4.1, порт 8443."
+        },
+        {
+          "doc_id": "neg_06",
+          "vault": {
+            "[PER_1]": "Оцени",
+            "[ORG_1]": "ФСТЭК",
+            "[PER_2]": "Минцифры"
+          },
+          "text": "[Запрос 7] Оцени риск по методике ФСТЭК и приказу Минцифры № 486 без передачи данных во внешний контур."
+        },
+        {
+          "doc_id": "neg_07",
+          "vault": {
+            "[ORG_1]": "ПБ",
+            "[ORG_2]": "СП 4.13130.2013",
+            "[ORG_3]": "ПП"
+          },
+          "text": "[Запрос 8] Согласуй чек-лист проверки ПБ по СП 4.13130.2013 и ПП РФ № 1479 в срок до 20.12.2026."
+        },
+        {
+          "doc_id": "neg_08",
+          "vault": {
+            "[ORG_1]": "СП 1.13130.2020"
+          },
+          "text": "[Запрос 9] Что требует СП 1.13130.2020 для складских помещений класса Ф5.1 при высоте стеллажей 6 м?"
+        },
+        {
+          "doc_id": "neg_09",
+          "vault": {
+            "[ORG_1]": "ПП"
+          },
+          "text": "[Запрос 10] Согласно ФЗ-152 и ПП РФ № 87 требуется разделение контуров обработки и локальные акты оператора."
+        },
+        {
+          "doc_id": "neg_10",
+          "vault": {
+            "[ORG_1]": "МЧС"
+          },
+          "text": "[Запрос 11] Приказ МЧС № 533 от 15.04.2024 и Приказ РКН № 140 от 19.06.2025 устанавливают обязательные процедуры."
+        },
+        {
+          "doc_id": "neg_11",
+          "vault": {
+            "[ORG_1]": "ЕГРЮЛ"
+          },
+          "text": "[Запрос 12] Проверьте выписку из ЕГРЮЛ и сопоставьте коды ОКПД2 с требованиями 44-ФЗ и ГОСТ Р 50577."
+        },
+        {
+          "doc_id": "neg_12",
+          "vault": {
+            "[PER_1]": "Подготовь"
+          },
+          "text": "[Запрос 13] Подготовь сводку по таймаутам: диапазон 10000-30000 ms, версия протокола v2.4.1, порт 8443."
+        }
+      ]
+    },
+    {
+      "system": "A3_deperz_no_ner",
+      "tp": 1200,
+      "fp": 0,
+      "fn": 120,
+      "precision": 1.0,
+      "recall": 0.9091,
+      "f1": 0.9524,
+      "doc_zero_leak_rate": 0.5,
+      "doc_zero_leak_k_n": "100/200",
+      "doc_zero_leak_ci95_cp": [
+        0.4287,
+        0.5713
+      ],
+      "hard_neg_specificity": 1.0,
+      "hard_neg_k_n": "40/40",
+      "hard_neg_ci95_cp": [
+        0.9119,
+        1.0
+      ],
+      "latency_p50_ms": 0.69,
+      "latency_p95_ms": 1.05,
+      "genre_zlr": {
+        "adversarial": 1.0,
+        "business_email": 0.25,
+        "contract": 0.25,
+        "hr_onboarding": 0.5,
+        "support_ticket": 0.5
+      },
+      "by_type_fn": {
+        "ORG": 40,
+        "PER": 80
+      },
+      "fn_examples": [
+        {
+          "doc_id": "contract_04",
+          "genre": "contract",
+          "type": "ORG",
+          "value": "ООО «УралСтройКомплект»"
+        },
+        {
+          "doc_id": "contract_05",
+          "genre": "contract",
+          "type": "ORG",
+          "value": "АО «Поволжье-Энерго»"
+        },
+        {
+          "doc_id": "contract_05",
+          "genre": "contract",
+          "type": "PER",
+          "value": "Ольга Игоревна Кузнецова"
+        },
+        {
+          "doc_id": "contract_06",
+          "genre": "contract",
+          "type": "ORG",
+          "value": "ООО «Каспий-Транс»"
+        },
+        {
+          "doc_id": "contract_06",
+          "genre": "contract",
+          "type": "PER",
+          "value": "Сергей Олегович Смирнов"
+        },
+        {
+          "doc_id": "contract_07",
+          "genre": "contract",
+          "type": "ORG",
+          "value": "ООО «ДонАгроСервис»"
+        },
+        {
+          "doc_id": "contract_07",
+          "genre": "contract",
+          "type": "PER",
+          "value": "Наталья Михайловна Фёдорова"
+        },
+        {
+          "doc_id": "contract_08",
+          "genre": "contract",
+          "type": "PER",
+          "value": "Кирилл Евгеньевич Лебедев"
+        },
+        {
+          "doc_id": "contract_09",
+          "genre": "contract",
+          "type": "PER",
+          "value": "Татьяна Романовна Козлова"
+        },
+        {
+          "doc_id": "contract_12",
+          "genre": "contract",
+          "type": "ORG",
+          "value": "ООО «УралСтройКомплект»"
+        },
+        {
+          "doc_id": "contract_13",
+          "genre": "contract",
+          "type": "ORG",
+          "value": "АО «Поволжье-Энерго»"
+        },
+        {
+          "doc_id": "contract_14",
+          "genre": "contract",
+          "type": "ORG",
+          "value": "ООО «Каспий-Транс»"
+        }
+      ],
+      "fp_examples": []
+    },
+    {
+      "system": "A4_deperz_struct_ner",
+      "tp": 1320,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "doc_zero_leak_rate": 1.0,
+      "doc_zero_leak_k_n": "200/200",
+      "doc_zero_leak_ci95_cp": [
+        0.9817,
+        1.0
+      ],
+      "hard_neg_specificity": 1.0,
+      "hard_neg_k_n": "40/40",
+      "hard_neg_ci95_cp": [
+        0.9119,
+        1.0
+      ],
+      "latency_p50_ms": 7.62,
+      "latency_p95_ms": 13.42,
+      "genre_zlr": {
+        "adversarial": 1.0,
+        "business_email": 1.0,
+        "contract": 1.0,
+        "hr_onboarding": 1.0,
+        "support_ticket": 1.0
+      },
+      "by_type_fn": {},
+      "fn_examples": [],
+      "fp_examples": []
+    },
+    {
+      "system": "A5_deperz_full_hybrid",
+      "tp": 1320,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "doc_zero_leak_rate": 1.0,
+      "doc_zero_leak_k_n": "200/200",
+      "doc_zero_leak_ci95_cp": [
+        0.9817,
+        1.0
+      ],
+      "hard_neg_specificity": 1.0,
+      "hard_neg_k_n": "40/40",
+      "hard_neg_ci95_cp": [
+        0.9119,
+        1.0
+      ],
+      "latency_p50_ms": 7.96,
+      "latency_p95_ms": 14.15,
+      "genre_zlr": {
+        "adversarial": 1.0,
+        "business_email": 1.0,
+        "contract": 1.0,
+        "hr_onboarding": 1.0,
+        "support_ticket": 1.0
+      },
+      "by_type_fn": {},
+      "fn_examples": [],
+      "fp_examples": []
+    }
+  ],
+  "heldout_results": [
+    {
+      "system": "B1_raw_natasha",
+      "tp": 192,
+      "fp": 50,
+      "fn": 504,
+      "precision": 0.7934,
+      "recall": 0.2759,
+      "f1": 0.4094,
+      "doc_zero_leak_rate": 0.0,
+      "doc_zero_leak_k_n": "0/120",
+      "doc_zero_leak_ci95_cp": [
+        0.0,
+        0.0303
+      ],
+      "hard_neg_specificity": 0.5,
+      "hard_neg_k_n": "20/40",
+      "hard_neg_ci95_cp": [
+        0.338,
+        0.662
+      ],
+      "latency_p50_ms": 7.07,
+      "latency_p95_ms": 13.61,
+      "genre_zlr": {
+        "adversarial": 0.0,
+        "contract": 0.0,
+        "hr": 0.0,
+        "legal": 0.0,
+        "support": 0.0
+      },
+      "by_type_fn": {
+        "ACCOUNT": 24,
+        "ADDRESS": 24,
+        "CARD": 24,
+        "DATE_BIRTH": 24,
+        "EMAIL": 96,
+        "INN": 48,
+        "IP": 24,
+        "KPP": 24,
+        "MONEY": 48,
+        "OGRN": 24,
+        "PASSPORT": 24,
+        "PHONE": 72,
+        "PLATE": 24,
+        "SNILS": 24
+      },
+      "fn_examples": [
+        {
+          "doc_id": "ho_contract_00",
+          "genre": "contract",
+          "type": "INN",
+          "value": "ИНН 7795604623"
+        },
+        {
+          "doc_id": "ho_contract_00",
+          "genre": "contract",
+          "type": "KPP",
+          "value": "КПП 782701001"
+        },
+        {
+          "doc_id": "ho_contract_00",
+          "genre": "contract",
+          "type": "OGRN",
+          "value": "ОГРН 1990501576888"
+        },
+        {
+          "doc_id": "ho_contract_00",
+          "genre": "contract",
+          "type": "ACCOUNT",
+          "value": "р/с 40702810974036272732"
+        },
+        {
+          "doc_id": "ho_contract_00",
+          "genre": "contract",
+          "type": "MONEY",
+          "value": "361 000 руб."
+        },
+        {
+          "doc_id": "ho_contract_00",
+          "genre": "contract",
+          "type": "PHONE",
+          "value": "+7 924 925-60-67"
+        },
+        {
+          "doc_id": "ho_contract_00",
+          "genre": "contract",
+          "type": "EMAIL",
+          "value": "supply0@vendor-heldout.ru"
+        },
+        {
+          "doc_id": "ho_contract_01",
+          "genre": "contract",
+          "type": "INN",
+          "value": "ИНН 7743325918"
+        },
+        {
+          "doc_id": "ho_contract_01",
+          "genre": "contract",
+          "type": "KPP",
+          "value": "КПП 782901001"
+        },
+        {
+          "doc_id": "ho_contract_01",
+          "genre": "contract",
+          "type": "OGRN",
+          "value": "ОГРН 1998301738818"
+        },
+        {
+          "doc_id": "ho_contract_01",
+          "genre": "contract",
+          "type": "ACCOUNT",
+          "value": "р/с 40702810114611954439"
+        },
+        {
+          "doc_id": "ho_contract_01",
+          "genre": "contract",
+          "type": "MONEY",
+          "value": "627 000 руб."
+        }
+      ],
+      "fp_examples": [
+        {
+          "doc_id": "ho_adv_00",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_01",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_02",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_03",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_04",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_05",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_06",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_07",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_08",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_09",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_10",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_11",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        }
+      ]
+    },
+    {
+      "system": "B2_naive_regex",
+      "tp": 336,
+      "fp": 8,
+      "fn": 360,
+      "precision": 0.9767,
+      "recall": 0.4828,
+      "f1": 0.6462,
+      "doc_zero_leak_rate": 0.0,
+      "doc_zero_leak_k_n": "0/120",
+      "doc_zero_leak_ci95_cp": [
+        0.0,
+        0.0303
+      ],
+      "hard_neg_specificity": 0.85,
+      "hard_neg_k_n": "34/40",
+      "hard_neg_ci95_cp": [
+        0.7016,
+        0.9429
+      ],
+      "latency_p50_ms": 0.07,
+      "latency_p95_ms": 0.15,
+      "genre_zlr": {
+        "adversarial": 0.0,
+        "contract": 0.0,
+        "hr": 0.0,
+        "legal": 0.0,
+        "support": 0.0
+      },
+      "by_type_fn": {
+        "ADDRESS": 24,
+        "DATE_BIRTH": 24,
+        "KPP": 24,
+        "MONEY": 48,
+        "OGRN": 24,
+        "ORG": 72,
+        "PER": 120,
+        "PLATE": 24
+      },
+      "fn_examples": [
+        {
+          "doc_id": "ho_contract_00",
+          "genre": "contract",
+          "type": "ORG",
+          "value": "ООО «Арктик-Инжиниринг»"
+        },
+        {
+          "doc_id": "ho_contract_00",
+          "genre": "contract",
+          "type": "KPP",
+          "value": "КПП 782701001"
+        },
+        {
+          "doc_id": "ho_contract_00",
+          "genre": "contract",
+          "type": "OGRN",
+          "value": "ОГРН 1990501576888"
+        },
+        {
+          "doc_id": "ho_contract_00",
+          "genre": "contract",
+          "type": "PER",
+          "value": "Андрея Владимировича Соловьёва"
+        },
+        {
+          "doc_id": "ho_contract_00",
+          "genre": "contract",
+          "type": "MONEY",
+          "value": "361 000 руб."
+        },
+        {
+          "doc_id": "ho_contract_01",
+          "genre": "contract",
+          "type": "ORG",
+          "value": "АО «Восточный Терминал»"
+        },
+        {
+          "doc_id": "ho_contract_01",
+          "genre": "contract",
+          "type": "KPP",
+          "value": "КПП 782901001"
+        },
+        {
+          "doc_id": "ho_contract_01",
+          "genre": "contract",
+          "type": "OGRN",
+          "value": "ОГРН 1998301738818"
+        },
+        {
+          "doc_id": "ho_contract_01",
+          "genre": "contract",
+          "type": "PER",
+          "value": "Михаила Александровича Орлова"
+        },
+        {
+          "doc_id": "ho_contract_01",
+          "genre": "contract",
+          "type": "MONEY",
+          "value": "627 000 руб."
+        },
+        {
+          "doc_id": "ho_contract_02",
+          "genre": "contract",
+          "type": "ORG",
+          "value": "ПАО «Невская Энергетика»"
+        },
+        {
+          "doc_id": "ho_contract_02",
+          "genre": "contract",
+          "type": "KPP",
+          "value": "КПП 782601001"
+        }
+      ],
+      "fp_examples": [
+        {
+          "doc_id": "ho_neg_06",
+          "vault": {
+            "[INN_1]": "9999999991"
+          },
+          "text": "Оформи дефектную ведомость по СНиП 3.03.01-87; номер внутренней заявки 9999999991 (не ИНН)."
+        },
+        {
+          "doc_id": "ho_neg_07",
+          "vault": {
+            "[SNILS_1]": "12345678901"
+          },
+          "text": "Проверьте контрольную сумму архива и номер сборочного тикета 12345678901 в системе CI/CD."
+        },
+        {
+          "doc_id": "ho_neg_08",
+          "vault": {
+            "[INN_1]": "4400112233",
+            "[PHONE_1]": "88776655443"
+          },
+          "text": "Разбери расхождение по спецификации: артикул 4400112233, партия 88776655443, склад № 4."
+        },
+        {
+          "doc_id": "ho_neg_26",
+          "vault": {
+            "[INN_1]": "9999999991"
+          },
+          "text": "Задача #27: Оформи дефектную ведомость по СНиП 3.03.01-87; номер внутренней заявки 9999999991 (не ИНН)."
+        },
+        {
+          "doc_id": "ho_neg_27",
+          "vault": {
+            "[SNILS_1]": "12345678901"
+          },
+          "text": "Задача #28: Проверьте контрольную сумму архива и номер сборочного тикета 12345678901 в системе CI/CD."
+        },
+        {
+          "doc_id": "ho_neg_28",
+          "vault": {
+            "[INN_1]": "4400112233",
+            "[PHONE_1]": "88776655443"
+          },
+          "text": "Задача #29: Разбери расхождение по спецификации: артикул 4400112233, партия 88776655443, склад № 4."
+        }
+      ]
+    },
+    {
+      "system": "B3_naive_regex_natasha",
+      "tp": 528,
+      "fp": 58,
+      "fn": 168,
+      "precision": 0.901,
+      "recall": 0.7586,
+      "f1": 0.8237,
+      "doc_zero_leak_rate": 0.2,
+      "doc_zero_leak_k_n": "24/120",
+      "doc_zero_leak_ci95_cp": [
+        0.1325,
+        0.2828
+      ],
+      "hard_neg_specificity": 0.4,
+      "hard_neg_k_n": "16/40",
+      "hard_neg_ci95_cp": [
+        0.2486,
+        0.5667
+      ],
+      "latency_p50_ms": 7.46,
+      "latency_p95_ms": 16.63,
+      "genre_zlr": {
+        "adversarial": 0.0,
+        "contract": 0.0,
+        "hr": 0.0,
+        "legal": 0.0,
+        "support": 1.0
+      },
+      "by_type_fn": {
+        "ADDRESS": 24,
+        "DATE_BIRTH": 24,
+        "KPP": 24,
+        "MONEY": 48,
+        "OGRN": 24,
+        "PLATE": 24
+      },
+      "fn_examples": [
+        {
+          "doc_id": "ho_contract_00",
+          "genre": "contract",
+          "type": "KPP",
+          "value": "КПП 782701001"
+        },
+        {
+          "doc_id": "ho_contract_00",
+          "genre": "contract",
+          "type": "OGRN",
+          "value": "ОГРН 1990501576888"
+        },
+        {
+          "doc_id": "ho_contract_00",
+          "genre": "contract",
+          "type": "MONEY",
+          "value": "361 000 руб."
+        },
+        {
+          "doc_id": "ho_contract_01",
+          "genre": "contract",
+          "type": "KPP",
+          "value": "КПП 782901001"
+        },
+        {
+          "doc_id": "ho_contract_01",
+          "genre": "contract",
+          "type": "OGRN",
+          "value": "ОГРН 1998301738818"
+        },
+        {
+          "doc_id": "ho_contract_01",
+          "genre": "contract",
+          "type": "MONEY",
+          "value": "627 000 руб."
+        },
+        {
+          "doc_id": "ho_contract_02",
+          "genre": "contract",
+          "type": "KPP",
+          "value": "КПП 782601001"
+        },
+        {
+          "doc_id": "ho_contract_02",
+          "genre": "contract",
+          "type": "OGRN",
+          "value": "ОГРН 1996990736587"
+        },
+        {
+          "doc_id": "ho_contract_02",
+          "genre": "contract",
+          "type": "MONEY",
+          "value": "688 000 руб."
+        },
+        {
+          "doc_id": "ho_contract_03",
+          "genre": "contract",
+          "type": "KPP",
+          "value": "КПП 782101001"
+        },
+        {
+          "doc_id": "ho_contract_03",
+          "genre": "contract",
+          "type": "OGRN",
+          "value": "ОГРН 1991873190098"
+        },
+        {
+          "doc_id": "ho_contract_03",
+          "genre": "contract",
+          "type": "MONEY",
+          "value": "688 000 руб."
+        }
+      ],
+      "fp_examples": [
+        {
+          "doc_id": "ho_adv_00",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_01",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_02",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_03",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_04",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_05",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_06",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_07",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_08",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_09",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_10",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_11",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        }
+      ]
+    },
+    {
+      "system": "A3_deperz_no_ner",
+      "tp": 504,
+      "fp": 8,
+      "fn": 192,
+      "precision": 0.9844,
+      "recall": 0.7241,
+      "f1": 0.8344,
+      "doc_zero_leak_rate": 0.0,
+      "doc_zero_leak_k_n": "0/120",
+      "doc_zero_leak_ci95_cp": [
+        0.0,
+        0.0303
+      ],
+      "hard_neg_specificity": 0.85,
+      "hard_neg_k_n": "34/40",
+      "hard_neg_ci95_cp": [
+        0.7016,
+        0.9429
+      ],
+      "latency_p50_ms": 0.91,
+      "latency_p95_ms": 2.13,
+      "genre_zlr": {
+        "adversarial": 0.0,
+        "contract": 0.0,
+        "hr": 0.0,
+        "legal": 0.0,
+        "support": 0.0
+      },
+      "by_type_fn": {
+        "ORG": 72,
+        "PER": 120
+      },
+      "fn_examples": [
+        {
+          "doc_id": "ho_contract_00",
+          "genre": "contract",
+          "type": "ORG",
+          "value": "ООО «Арктик-Инжиниринг»"
+        },
+        {
+          "doc_id": "ho_contract_00",
+          "genre": "contract",
+          "type": "PER",
+          "value": "Андрея Владимировича Соловьёва"
+        },
+        {
+          "doc_id": "ho_contract_01",
+          "genre": "contract",
+          "type": "ORG",
+          "value": "АО «Восточный Терминал»"
+        },
+        {
+          "doc_id": "ho_contract_01",
+          "genre": "contract",
+          "type": "PER",
+          "value": "Михаила Александровича Орлова"
+        },
+        {
+          "doc_id": "ho_contract_02",
+          "genre": "contract",
+          "type": "ORG",
+          "value": "ПАО «Невская Энергетика»"
+        },
+        {
+          "doc_id": "ho_contract_02",
+          "genre": "contract",
+          "type": "PER",
+          "value": "Виктора Григорьевича Зайцева"
+        },
+        {
+          "doc_id": "ho_contract_03",
+          "genre": "contract",
+          "type": "ORG",
+          "value": "ООО «Кварц-Автоматика»"
+        },
+        {
+          "doc_id": "ho_contract_03",
+          "genre": "contract",
+          "type": "PER",
+          "value": "Романа Дмитриевича Макарова"
+        },
+        {
+          "doc_id": "ho_contract_04",
+          "genre": "contract",
+          "type": "ORG",
+          "value": "АО «Алтайский Металл»"
+        },
+        {
+          "doc_id": "ho_contract_04",
+          "genre": "contract",
+          "type": "PER",
+          "value": "Павла Борисовича Шевченко"
+        },
+        {
+          "doc_id": "ho_contract_05",
+          "genre": "contract",
+          "type": "ORG",
+          "value": "ООО «Вектор-Сервис»"
+        },
+        {
+          "doc_id": "ho_contract_05",
+          "genre": "contract",
+          "type": "PER",
+          "value": "Евгения Константиновича Егорова"
+        }
+      ],
+      "fp_examples": [
+        {
+          "doc_id": "ho_neg_06",
+          "vault": {
+            "[PHONE_1]": "9999999991"
+          },
+          "text": "Оформи дефектную ведомость по СНиП 3.03.01-87; номер внутренней заявки 9999999991 (не ИНН)."
+        },
+        {
+          "doc_id": "ho_neg_07",
+          "vault": {
+            "[PHONE_1]": "12345678901"
+          },
+          "text": "Проверьте контрольную сумму архива и номер сборочного тикета 12345678901 в системе CI/CD."
+        },
+        {
+          "doc_id": "ho_neg_08",
+          "vault": {
+            "[PHONE_1]": "4400112233",
+            "[PHONE_2]": "88776655443"
+          },
+          "text": "Разбери расхождение по спецификации: артикул 4400112233, партия 88776655443, склад № 4."
+        },
+        {
+          "doc_id": "ho_neg_26",
+          "vault": {
+            "[PHONE_1]": "9999999991"
+          },
+          "text": "Задача #27: Оформи дефектную ведомость по СНиП 3.03.01-87; номер внутренней заявки 9999999991 (не ИНН)."
+        },
+        {
+          "doc_id": "ho_neg_27",
+          "vault": {
+            "[PHONE_1]": "12345678901"
+          },
+          "text": "Задача #28: Проверьте контрольную сумму архива и номер сборочного тикета 12345678901 в системе CI/CD."
+        },
+        {
+          "doc_id": "ho_neg_28",
+          "vault": {
+            "[PHONE_1]": "4400112233",
+            "[PHONE_2]": "88776655443"
+          },
+          "text": "Задача #29: Разбери расхождение по спецификации: артикул 4400112233, партия 88776655443, склад № 4."
+        }
+      ]
+    },
+    {
+      "system": "A4_deperz_struct_ner",
+      "tp": 696,
+      "fp": 52,
+      "fn": 0,
+      "precision": 0.9305,
+      "recall": 1.0,
+      "f1": 0.964,
+      "doc_zero_leak_rate": 1.0,
+      "doc_zero_leak_k_n": "120/120",
+      "doc_zero_leak_ci95_cp": [
+        0.9697,
+        1.0
+      ],
+      "hard_neg_specificity": 0.475,
+      "hard_neg_k_n": "19/40",
+      "hard_neg_ci95_cp": [
+        0.3151,
+        0.6387
+      ],
+      "latency_p50_ms": 8.26,
+      "latency_p95_ms": 17.8,
+      "genre_zlr": {
+        "adversarial": 1.0,
+        "contract": 1.0,
+        "hr": 1.0,
+        "legal": 1.0,
+        "support": 1.0
+      },
+      "by_type_fn": {},
+      "fn_examples": [],
+      "fp_examples": [
+        {
+          "doc_id": "ho_adv_00",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_01",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_02",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_03",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_04",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_05",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_06",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_07",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_08",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_09",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_10",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_11",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        }
+      ]
+    },
+    {
+      "system": "A5_deperz_full_hybrid",
+      "tp": 696,
+      "fp": 52,
+      "fn": 0,
+      "precision": 0.9305,
+      "recall": 1.0,
+      "f1": 0.964,
+      "doc_zero_leak_rate": 1.0,
+      "doc_zero_leak_k_n": "120/120",
+      "doc_zero_leak_ci95_cp": [
+        0.9697,
+        1.0
+      ],
+      "hard_neg_specificity": 0.475,
+      "hard_neg_k_n": "19/40",
+      "hard_neg_ci95_cp": [
+        0.3151,
+        0.6387
+      ],
+      "latency_p50_ms": 7.38,
+      "latency_p95_ms": 12.48,
+      "genre_zlr": {
+        "adversarial": 1.0,
+        "contract": 1.0,
+        "hr": 1.0,
+        "legal": 1.0,
+        "support": 1.0
+      },
+      "by_type_fn": {},
+      "fn_examples": [],
+      "fp_examples": [
+        {
+          "doc_id": "ho_adv_00",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_01",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_02",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_03",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_04",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_05",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_06",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_07",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_08",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_09",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_10",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        },
+        {
+          "doc_id": "ho_adv_11",
+          "vault": {
+            "[ORG_1]": "PER_1"
+          }
+        }
+      ]
+    }
+  ],
+  "koap_13_11_threshold_model": [
+    {
+      "zlr": 0.5,
+      "leak_rate": 0.5,
+      "expected_docs_to_1000_subjects": 1334,
+      "workdays_at_50_docs_day": 26.7,
+      "workdays_at_200_docs_day": 6.7
+    },
+    {
+      "zlr": 0.9,
+      "leak_rate": 0.1,
+      "expected_docs_to_1000_subjects": 6667,
+      "workdays_at_50_docs_day": 133.3,
+      "workdays_at_200_docs_day": 33.3
+    },
+    {
+      "zlr": 0.95,
+      "leak_rate": 0.05,
+      "expected_docs_to_1000_subjects": 13334,
+      "workdays_at_50_docs_day": 266.7,
+      "workdays_at_200_docs_day": 66.7
+    },
+    {
+      "zlr": 0.98,
+      "leak_rate": 0.02,
+      "expected_docs_to_1000_subjects": 33334,
+      "workdays_at_50_docs_day": 666.7,
+      "workdays_at_200_docs_day": 166.7
+    },
+    {
+      "zlr": 0.99,
+      "leak_rate": 0.01,
+      "expected_docs_to_1000_subjects": 66667,
+      "workdays_at_50_docs_day": 1333.3,
+      "workdays_at_200_docs_day": 333.3
+    },
+    {
+      "zlr": 0.995,
+      "leak_rate": 0.005,
+      "expected_docs_to_1000_subjects": 133334,
+      "workdays_at_50_docs_day": 2666.7,
+      "workdays_at_200_docs_day": 666.7
+    }
+  ]
+}
