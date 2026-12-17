@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "deperz"
-version = "0.2.0"
+version = "0.3.0"
 description = "Reversible PII de-identification (identifiers & surrogate dictionaries) for LLM workflows under Russian Federal Law 152-FZ and RKN Order No. 140"
 readme = "README.md"
 license = "GPL-3.0-or-later"

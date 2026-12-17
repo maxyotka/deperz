@@ -131,6 +131,20 @@ To simulate realistic corporate deployment, the known-entity dictionary contains
 
 Replacing abstract tokens with morphologically consistent, checksum-valid Russian surrogates adds only **+0.49 ms** median latency while preserving 100% exact reversibility and 100% checksum compliance.
 
+### 4.3 Live LLM Downstream Utility (`deepseek-flash`, 60 API Calls)
+
+We evaluated `deepseek-flash` (`temperature=0.0`, `max_tokens=2048`) across `raw` (unredacted oracle), `mode="id"`, and `mode="surrogate"` (`research/benchmark_llm_utility.py`) on (1) structured JSON extraction (10 contracts × 5 fields = 50 fields per condition) and (2) Russian business reply generation (5 male + 5 female senders):
+
+| Downstream Metric (`deepseek-flash`) | `raw` (oracle) | `mode="id"` | `mode="surrogate"` |
+| --- | ---: | ---: | ---: |
+| Extraction: Field Recovery (50 fields) | 1.0000 | 1.0000 | 1.0000 |
+| Extraction: Exact Document Match (10 docs) | 1.0000 | 1.0000 | 1.0000 |
+| Reply: Sender Name Preserved (10 docs) | 1.0000 | 1.0000 | 1.0000 |
+| Reply: Russian Gender Agreement (5M / 5F) | 1.0000 | **0.5000** | **1.0000** |
+| Reply: Zero Restored Artifacts | 1.0000 | 1.0000 | 1.0000 |
+
+Both modes incur **zero utility loss** on structured extraction (`1.0000`). On Russian generation, `mode="id"` collapses to chance-level gender agreement (`0.5000`, defaulting to masculine *«Уважаемый [PER_1]»* on all 5 female senders), whereas `mode="surrogate"` preserves gender and matches the unredacted oracle (`1.0000`).
+
 ---
 
 ## 5. Discussion & Threats to Validity

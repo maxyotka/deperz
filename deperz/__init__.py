@@ -13,7 +13,7 @@ from .core import Deperz
 from .spans import Span
 from .surrogates import SurrogateGenerator
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "AuditLog",

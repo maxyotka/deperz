@@ -24,9 +24,9 @@
   #text(size: 11pt, weight: "semibold")[Maksim Gundyrev] #text(size: 9pt, fill: luma(80))[(#link("https://orcid.org/0009-0001-1711-5395")[ORCID: 0009-0001-1711-5395])] \
   #text(size: 9.5pt, fill: luma(70))[
     Independent Researcher, Gundyrev Labs · `ma@gundyrev.com` \
-    Software: `deperz` v0.2.0 (GNU GPLv3) · Repository: #link("https://github.com/maxyotka/deperz")[github.com/maxyotka/deperz] \
-    DOI: #link("https://doi.org/10.5281/zenodo.25318412")[10.5281/zenodo.25318412] (All versions: #link("https://doi.org/10.5281/zenodo.25318411")[10.5281/zenodo.25318411]) \
-    December 16, 2026
+    Software: `deperz` v0.3.0 (GNU GPLv3) · Repository: #link("https://github.com/maxyotka/deperz")[github.com/maxyotka/deperz] \
+    Concept DOI: #link("https://doi.org/10.5281/zenodo.25318411")[10.5281/zenodo.25318411] (v0.2.0: #link("https://doi.org/10.5281/zenodo.25318412")[10.5281/zenodo.25318412]) \
+    December 17, 2026
   ]
 ]
 
@@ -133,6 +133,27 @@ Three findings stand out:
 )
 
 Replacing abstract tokens with morphologically consistent, checksum-valid Russian surrogates adds only *$+0.49" ms"$* median overhead while preserving 100% exact reversibility and 100% checksum validity.
+
+== Live LLM Downstream Utility (`deepseek-flash`, 60 API Calls)
+
+To measure downstream utility preservation and Russian grammatical fluency directly on a production LLM, we evaluated `deepseek-flash` (`temperature=0.0`, `max_tokens=2048`) across three conditions—`raw` (unredacted oracle), `mode="id"`, and `mode="surrogate"`—on two tasks (`research/benchmark_llm_utility.py`): (1) structured JSON extraction of 5 fields across 10 contracts (50 fields per condition), and (2) polite Russian business reply generation across 10 emails (5 male + 5 female senders).
+
+#figure(
+  table(
+    columns: (auto, auto, auto, auto),
+    stroke: (x, y) => if y == 0 { (top: 1pt, bottom: 0.6pt) } else if y == 5 { (bottom: 1pt) } else { none },
+    align: (left, right, right, right),
+    [*Downstream Metric (`deepseek-flash`)*], [*`raw` (oracle)*], [*`mode="id"`*], [*`mode="surrogate"`*],
+    [Extraction: Field Recovery (50 fields)], [1.0000], [1.0000], [1.0000],
+    [Extraction: Exact Document Match (10 docs)], [1.0000], [1.0000], [1.0000],
+    [Reply: Sender Name Preserved (10 docs)], [1.0000], [1.0000], [1.0000],
+    [Reply: Russian Gender Agreement (5M / 5F)], [1.0000], [*0.5000*], [*1.0000*],
+    [Reply: Zero Restored Artifacts], [1.0000], [1.0000], [1.0000],
+  ),
+  caption: [Live LLM utility benchmark (`deepseek-flash`, 60 calls): `mode="surrogate"` matches the unredacted oracle while eliminating the 50% Russian gender-agreement collapse of `mode="id"`.],
+)
+
+Both statutory modes achieve *zero utility loss* on structured extraction ($1.0000$). On Russian text generation, however, `mode="id"` collapses to chance-level grammatical gender agreement ($0.5000$, defaulting to masculine *«Уважаемый [PER_1]»* for all 5 female recipients), whereas `mode="surrogate"` preserves gender through realistic Russian surrogates and achieves *$1.0000$*—matching the unredacted oracle while transmitting zero raw PII.
 
 = Discussion and Threats to Validity
 

@@ -137,3 +137,16 @@ def test_new_structural_detectors_and_partial_per():
     assert "А123ВС77" not in anon
     assert "Тверская" not in anon
     assert d.detokenize(anon, vault) == text
+
+
+def test_surrogate_female_gender_and_money_spacing():
+    d = Deperz(dictionary={"PER": ["Мария Андреевна Соколова"]}, mode="surrogate", seed=202)
+    text = "От кого: Мария Андреевна Соколова. Сумма 180 000 руб."
+    anon, vault = d.tokenize(text)
+    # Пробел перед «руб.» должен сохраняться
+    assert " руб." in anon
+    assert "0руб." not in anon
+    # Суррогат для женского ФИО обязан быть женского рода (отчество на -на)
+    per_surrogate = [k for k, v in vault.items() if "Мария" in v][0]
+    assert per_surrogate.split()[1].endswith("на"), f"Expected female patronymic, got {per_surrogate}"
+    assert d.detokenize(anon, vault) == text

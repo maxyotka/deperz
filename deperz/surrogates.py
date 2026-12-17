@@ -72,7 +72,7 @@ _STREETS = [
 
 _ORG_PREFIX_RE = re.compile(r"^(ООО|ОАО|ЗАО|ПАО|АО|НАО|АНО|ИП|ГК|ПК)\s+", re.IGNORECASE)
 _INITIAL_RE = re.compile(r"^[А-ЯЁA-Z]\.$")
-_MONEY_NUM_RE = re.compile(r"(\d[\d\s\u00a0]*(?:[.,]\d+)?)")
+_MONEY_NUM_RE = re.compile(r"(\d(?:[\d\s\u00a0]*\d)?(?:[.,]\d+)?)")
 _PLATE_LETTERS = "АВЕКМНОРСТУХ"
 
 _morph_analyzer = None
@@ -92,10 +92,26 @@ def _get_morph():
 
 
 def _detect_gender_and_case(words: list[str]) -> tuple[str, str | None]:
-    """Определить пол ('masc' | 'femn') и падеж ('nomn' | 'gent' | ...) по ФИО."""
+    """Определить пол ('masc' | 'femn') и падеж ('nomn' | 'gent' | ...) по ФИО.
+
+    Приоритет определения пола:
+      1. Отчество (однозначно различает род: -ович/-евич vs -овна/-евна).
+      2. Имя (исключает омонимию женской фамилии в им.п. «Соколова» с мужской в род.п.).
+      3. Голосование остальных слов.
+    """
     morph = _get_morph()
-    gender = "masc"
     case = None
+    patr_gender: str | None = None
+    name_gender: str | None = None
+    votes = {"masc": 0, "femn": 0}
+
+    for w in words:
+        lw = w.lower()
+        if lw.endswith(("овна", "евна", "ична", "овны", "евны", "овне", "евне", "овну", "евну", "овной", "евной")):
+            patr_gender = "femn"
+        elif lw.endswith(("ович", "евич", "ич", "овича", "евича", "овичу", "евичу", "овичем", "евичем", "овиче", "евиче")):
+            patr_gender = "masc"
+
     if morph is not None:
         for w in words:
             if _INITIAL_RE.match(w):
@@ -103,22 +119,36 @@ def _detect_gender_and_case(words: list[str]) -> tuple[str, str | None]:
             parses = morph.parse(w)
             if not parses:
                 continue
-            best = next((p for p in parses if {"Name", "Surn", "Patr"} & p.tag.grammemes), parses[0])
+            # Предпочитаем именительный падеж среди Name/Patr/Surn, если есть, чтобы «Соколова» не ушла в masc/gent
+            person_parses = [p for p in parses if {"Name", "Surn", "Patr"} & p.tag.grammemes]
+            best = person_parses[0] if person_parses else parses[0]
+            if "Patr" in best.tag and patr_gender is None:
+                if "femn" in best.tag:
+                    patr_gender = "femn"
+                elif "masc" in best.tag:
+                    patr_gender = "masc"
+            if "Name" in best.tag and name_gender is None:
+                if "femn" in best.tag:
+                    name_gender = "femn"
+                elif "masc" in best.tag:
+                    name_gender = "masc"
             if "femn" in best.tag:
-                gender = "femn"
+                votes["femn"] += 1
             elif "masc" in best.tag:
-                gender = "masc"
+                votes["masc"] += 1
             if case is None and best.tag.case:
                 case = best.tag.case
+
+        gender = patr_gender or name_gender or ("femn" if votes["femn"] > votes["masc"] else "masc")
         return gender, case
 
-    # Эвристика без pymorphy3
+    if patr_gender:
+        return patr_gender, None
     for w in words:
         lw = w.lower()
-        if lw.endswith(("овна", "евна", "ична", "ова", "ева", "ина", "ая", "овой", "евой", "иной")):
-            gender = "femn"
-            break
-    return gender, None
+        if lw.endswith(("ова", "ева", "ина", "ая", "овой", "евой", "иной")):
+            return "femn", None
+    return "masc", None
 
 
 def _inflect_phrase(phrase: str, target_case: str | None) -> str:

@@ -78,7 +78,7 @@ def call_llm(base_url: str, api_key: str, model: str, system_prompt: str, user_p
     payload = json.dumps({
         "model": model,
         "temperature": 0.0,
-        "max_tokens": 512,
+        "max_tokens": 2048,
         "messages": [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},

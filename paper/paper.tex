@@ -65,6 +65,22 @@ Round-Trip Latency p50 / p95 & 5.12 ms / 7.80 ms & 5.61 ms / 8.40 ms \\
 \end{tabular}
 \end{table}
 
+\begin{table}[h]
+\centering
+\caption{Live LLM downstream utility (\texttt{deepseek-flash}, 60 API calls, $T=0.0$).}
+\begin{tabular}{lccc}
+\toprule
+Downstream Metric & \texttt{raw} (oracle) & \texttt{mode="id"} & \texttt{mode="surrogate"} \\
+\midrule
+Extraction: Field Recovery (50 fields) & 1.0000 & 1.0000 & 1.0000 \\
+Extraction: Exact Document Match (10 docs) & 1.0000 & 1.0000 & 1.0000 \\
+Reply: Sender Name Preserved (10 docs) & 1.0000 & 1.0000 & 1.0000 \\
+Reply: Russian Gender Agreement (5M / 5F) & 1.0000 & 0.5000 & \textbf{1.0000} \\
+Reply: Zero Restored Artifacts & 1.0000 & 1.0000 & 1.0000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Threats to Validity and Conclusion}
 Synthetic corpus perfection does not guarantee zero leaks on adversarial obfuscation (letter-spaced names, dot-delimited phones) or contextual quasi-identifiers. Technical de-identification fulfills the technical controls of RKN Order No.\ 140 while organizational duties under 152-FZ remain with the operator. All 89 tests and benchmark results reproduce offline via \texttt{python -m pytest -q} and \texttt{python research/benchmark\_152fz.py --verify}.
 
